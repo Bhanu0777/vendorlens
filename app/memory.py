@@ -89,12 +89,32 @@ class VendorMemory:
     def __init__(self):
         self._client = None
         self._mode = "local"
+        self._ensured_banks = set()
         self._init_client()
+
+    def _ensure_bank(self, bank_id):
+        """Best-effort create_bank once per bank (cloud docs create first).
+
+        Swallows 'already exists' and any other error — retain is the real
+        test, and local fallback covers a failed remote call.
+        """
+        if bank_id in self._ensured_banks:
+            return
+        self._ensured_banks.add(bank_id)
+        try:
+            self._client.create_bank(bank_id=bank_id, name=bank_id)
+        except Exception:
+            pass
 
     def _init_client(self):
         base_url = os.getenv("HINDSIGHT_BASE_URL", "").strip()
         api_key = os.getenv("HINDSIGHT_API_KEY", "").strip()
         if not base_url and not api_key:
+            return
+        # A remote URL without a key can only fail auth — don't claim
+        # "hindsight" mode. Keyless is fine for a localhost/Docker server.
+        is_local = any(h in base_url for h in ("localhost", "127.0.0.1", "0.0.0.0", "192.168.", "10."))
+        if base_url and not api_key and not is_local:
             return
         try:
             from hindsight_client import Hindsight
@@ -147,6 +167,7 @@ class VendorMemory:
         retains, so judges always start from the same seeded state.
         """
         self.reset_local()
+        self._ensured_banks.clear()
         if self._client is not None:
             for bank_id in DEMO_BANKS:
                 try:
@@ -157,6 +178,7 @@ class VendorMemory:
     def retain(self, bank_id, content):
         if self._client is not None:
             try:
+                self._ensure_bank(bank_id)
                 self._client.retain(bank_id=bank_id, content=content)
                 self._local_retain(bank_id, content)  # mirror for UI list + fallback
                 return {"mode": "hindsight", "bank_id": bank_id, "content": content}
