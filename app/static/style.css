@@ -1,7 +1,8 @@
 /* VendorLens — full-screen multi-page dashboard (Finexy-inspired) */
 * { box-sizing: border-box; }
 :root {
-  --bg: #f4f5f1;
+  --bg: #e9ebe6;
+  --appbg: #f7f8f5;
   --shell: #eef0e9;
   --card: #ffffff;
   --ink: #14161a;
@@ -20,10 +21,12 @@
 html, body { height: 100%; }
 body {
   margin: 0;
+  padding: 20px;
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--ink);
 }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 button { font-family: inherit; cursor: pointer; }
 h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -.4px; }
 h3 { font-size: 16px; margin: 0; }
@@ -384,6 +387,97 @@ details.mem-details summary { cursor: pointer; font-weight: 700; font-size: 13px
 [data-theme="dark"] tbody tr.inv-row.selected { background: #2a211a; }
 [data-theme="dark"] .flagged-row:hover { background: #2a211a; }
 [data-theme="dark"] .logo { box-shadow: none; }
+
+/* ---------- Finexy-accurate shell frame (latest override) ---------- */
+.app {
+  display: flex; flex-direction: column;
+  max-width: 1760px; margin: 0 auto;
+  min-height: calc(100dvh - 40px);
+  background: var(--appbg);
+  border-radius: 28px;
+  padding: 20px 24px 16px;
+  box-shadow: 0 18px 50px rgba(20, 25, 15, .08);
+  align-items: stretch;
+}
+.topbar {
+  position: static; background: transparent; border-bottom: 0;
+  backdrop-filter: none; padding: 2px 2px 16px;
+}
+.brand { background: none; border: 0; display: flex; align-items: center; gap: 10px; padding: 0; }
+.brand-name { font-weight: 800; font-size: 17px; }
+.pillnav {
+  display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px; flex-wrap: wrap;
+}
+.pill { border: 0; background: transparent; padding: 9px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #4a4f47; display: inline-flex; align-items: center; gap: 7px; }
+.pill.active { background: var(--black); color: #fff; }
+.pill .nav-badge { margin-left: 0; }
+.mem-toggle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; cursor: pointer; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; }
+.body-row { display: flex; gap: 16px; align-items: flex-start; flex: 1; min-height: 0; }
+.rail { width: 60px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; position: sticky; top: 20px; }
+.rail-plain { width: 40px; height: 40px; border: 0; background: transparent; color: #6b7065; display: grid; place-items: center; border-radius: 50%; }
+.rail-plain svg { width: 19px; height: 19px; }
+.rail-plain:hover { background: var(--card); }
+.rail-group { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 8px 6px; display: flex; flex-direction: column; gap: 6px; }
+.rail-btn { width: 42px; height: 42px; border-radius: 50%; border: 0; background: transparent; color: #6b7065; display: grid; place-items: center; }
+.rail-btn svg { width: 19px; height: 19px; }
+.rail-btn:hover { background: var(--shell); }
+.rail-btn.active { background: var(--black); color: #fff; }
+.rail-spacer { flex: 1; min-height: 30px; }
+.main-wrap { flex: 1; min-width: 0; }
+.content { padding: 8px 4px 20px; max-width: none; margin: 0; width: 100%; }
+.page-hero { margin-bottom: 18px; }
+.page-hero h1 { font-size: 31px; }
+
+/* Overview — reference grid */
+.ov-grid { grid-template-columns: minmax(290px, 1.08fr) minmax(260px, 1fr) minmax(320px, 1.35fr); }
+.balance-actions { display: flex; gap: 10px; margin: 16px 0 14px; }
+.balance-actions .btn { flex: 1; border-radius: 999px; padding: 12px 10px; font-size: 13.5px; }
+.wallets { background: var(--shell); border-radius: 16px; padding: 14px; margin-top: 4px; }
+.wallets-head { font-size: 12.5px; font-weight: 700; color: #4a4f47; margin-bottom: 10px; }
+.wallet-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.wallet-tile { background: var(--card); border-radius: 12px; padding: 10px 11px; min-width: 0; }
+.wallet-tile .w-name { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .3px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wallet-tile .w-amt { font-size: 13.5px; font-weight: 800; margin: 4px 0 2px; white-space: nowrap; }
+.wallet-tile .w-stat { font-size: 11px; font-weight: 700; color: var(--green); }
+.wallet-tile .w-stat.off { color: var(--amber); }
+.mini:not(.orange) { background: var(--shell); border-color: transparent; }
+.mini.orange { border-radius: var(--radius); }
+.chart-inner-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #4a4f47; margin-bottom: 8px; }
+.chart-wrap { display: flex; gap: 10px; align-items: stretch; }
+.chart-axis { display: flex; flex-direction: column; justify-content: space-between; height: 158px; padding: 2px 0 22px; font-size: 10.5px; color: var(--muted); font-weight: 600; text-align: right; min-width: 34px; }
+.chart-wrap .chart { flex: 1; height: 180px; }
+.ov-bottom { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+.ov-bottom .left-col { width: auto; }
+.mini-icon.inline { display: inline-grid; vertical-align: -8px; margin-right: 8px; }
+.my-cards { display: flex; gap: 12px; }
+.mini-bank { flex: 1; min-height: 148px; border-radius: 16px; padding: 15px; display: flex; flex-direction: column; color: var(--ink); background: var(--shell); border: 1px solid var(--line); min-width: 0; }
+.mini-bank.black { background: linear-gradient(140deg, #1d2126, #0c0e11); color: #fff; border: 0; flex: 1.55; }
+.mini-bank.orange { background: linear-gradient(140deg, #ff6b2c, #f43f0a); color: #fff; border: 0; }
+.mini-bank .mb-name { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-bank .mb-bank { font-size: 17px; font-weight: 800; margin-top: auto; letter-spacing: .2px; }
+.mini-bank .mb-sub { font-size: 11px; opacity: .78; margin-top: 3px; }
+.mini-bank .status-pill { align-self: flex-start; margin-bottom: 10px; }
+.recent-card .table-wrap { border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+[data-theme="dark"] { --appbg: #17191d; }
+[data-theme="dark"] .pill { color: #c9cdc4; }
+[data-theme="dark"] .pill.active { background: #f2f3ef; color: var(--black); }
+[data-theme="dark"] .wallets-head, [data-theme="dark"] .chart-inner-head { color: #c9cdc4; }
+@media (max-width: 1280px) {
+  .ov-grid { grid-template-columns: 1fr 1fr; }
+  .chart-card { grid-column: 1 / -1; }
+  .ov-bottom { grid-template-columns: 1fr; }
+}
+@media (max-width: 1020px) {
+  .body-row { flex-direction: column; }
+  .rail { width: 100%; flex-direction: row; position: static; }
+  .rail-group { flex-direction: row; }
+  .rail-spacer { display: none; }
+  .topbar { flex-wrap: wrap; }
+  .pillnav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .pill { white-space: nowrap; }
+}
+@media print { .rail { display: none !important; } }
 
 /* ---------- Print (invoice evidence) ---------- */
 @media print {

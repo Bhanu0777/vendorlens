@@ -79,12 +79,13 @@ function applyRoute() {
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
   const el = $("page-" + page);
   if (el) el.classList.add("active");
-  document.querySelectorAll(".nav-item").forEach((n) => {
+  document.querySelectorAll(".pill, .rail-btn[data-route]").forEach((n) => {
     const on = n.dataset.route === page;
     n.classList.toggle("active", on);
     if (on) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
   });
-  $("pageTitle").textContent = PAGE_TITLES[page] || "Overview";
+  const pt = $("pageTitle");
+  if (pt) pt.textContent = PAGE_TITLES[page] || "Overview";
   window.scrollTo({ top: 0 });
   if (page === "invoice" && state) {
     const id = param ? parseInt(param, 10) : selectedId;
@@ -165,18 +166,55 @@ function renderOverview() {
   $("coveragePct").textContent = pct + "%";
 
   renderChart();
+  renderWalletTiles();
+  renderOverviewTable();
+  $("overviewVendors").innerHTML = state.vendors.slice(0, 2).map((v, i) => miniBankHtml(v, i)).join("");
+}
 
-  const top = [...flagged].sort((a, b) => b.evaluation.score - a.evaluation.score).slice(0, 3);
-  $("overviewFlagged").innerHTML = top.length ? top.map((inv) => `
-    <button class="flagged-row" onclick="goInvoice(${inv.id})">
-      <span class="status ${inv.evaluation.level}"><span class="sdot"></span>${levelLabel(inv.evaluation.level)}</span>
-      <span><b>${esc(inv.invoice_number)}</b> · ${esc(vendorName(inv.vendor_id))}
-        <span class="meta">${fmtDate(inv.date)} (${esc(inv.weekday)}) · score ${inv.evaluation.score}/100 · ${esc(inv.approver)}</span></span>
-      <span class="amt">${fmt(inv.amount)}</span>
-    </button>`).join("")
-    : `<p class="muted-sm">No flagged invoices right now. Normal invoices are passing — exactly what we want.</p>`;
+function fmtCompact(n) {
+  if (n >= 100000) return "₹" + (Math.round(n / 10000) / 10) + "L";
+  if (n >= 1000) return "₹" + Math.round(n / 1000) + "k";
+  return "₹" + Math.round(n);
+}
 
-  $("overviewVendors").innerHTML = state.vendors.map((v, i) => bankCardHtml(v, i)).join("");
+function renderWalletTiles() {
+  $("walletCount").textContent = `Total ${state.vendors.length} vendors`;
+  $("walletTiles").innerHTML = state.vendors.slice(0, 3).map((v) => `
+    <div class="wallet-tile">
+      <div class="w-name">${esc(v.name)}</div>
+      <div class="w-amt">${v.baseline ? fmt(v.baseline.median_amount) : "—"}</div>
+      <div class="w-stat ${v.baseline ? "" : "off"}">${v.baseline ? "Active" : "No baseline"}</div>
+    </div>`).join("");
+}
+
+function miniBankHtml(v, idx) {
+  const b = v.baseline;
+  return `<div class="mini-bank ${idx === 0 ? "black" : "orange"}">
+    <span class="status-pill ${b ? "" : "off"}">${b ? "● Active" : "No baseline"}</span>
+    <div class="mb-name">${esc(v.name)}</div>
+    <div class="mb-bank">${b ? esc(b.modal_bank) : "No bank yet"}</div>
+    <div class="mb-sub">${b ? `Median ${fmt(b.median_amount)} · ${esc(b.modal_approver)}` : "Awaiting first history"}</div>
+  </div>`;
+}
+
+function renderOverviewTable() {
+  if (!state) return;
+  const q = filterText.trim().toLowerCase();
+  const rows = [...state.invoices]
+    .filter((inv) => !q || `${inv.invoice_number} ${vendorName(inv.vendor_id)} ${inv.approver}`.toLowerCase().includes(q))
+    .sort((a, b) => b.evaluation.score - a.evaluation.score);
+  $("overviewInvoices").innerHTML = rows.map((inv) => {
+    const ev = inv.evaluation;
+    return `<tr class="inv-row ${inv.id === selectedId ? "selected" : ""}" onclick="goInvoice(${inv.id})">
+      <td><input type="checkbox" ${inv.id === selectedId ? "checked" : ""} onclick="event.stopPropagation();goInvoice(${inv.id})"></td>
+      <td><span class="inv-num">${esc(inv.invoice_number)}</span></td>
+      <td>${esc(vendorName(inv.vendor_id))}<div class="inv-meta">${esc(inv.approver)}</div></td>
+      <td class="amount">${fmt(inv.amount)}</td>
+      <td><span class="status ${ev.level}"><span class="sdot"></span>${levelLabel(ev.level)}</span></td>
+      <td style="white-space:nowrap" title="${esc(inv.date)}">${fmtDate(inv.date)}</td>
+      <td class="row-arrow">···</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="7" class="muted-sm" style="padding:18px 10px">No invoices match “${esc(filterText)}”.</td></tr>`;
 }
 
 function renderChart() {
@@ -187,6 +225,8 @@ function renderChart() {
     return { name: v.name.split(" ")[0], flaggedAmt, clearAmt, total: flaggedAmt + clearAmt };
   }).filter((d) => d.total > 0);
   const max = Math.max(...perVendor.map((d) => d.total), 1);
+  const axisEl = $("chartAxis");
+  if (axisEl) axisEl.innerHTML = [1, 0.75, 0.5, 0.25, 0].map((f) => `<span>${fmtCompact(max * f)}</span>`).join("");
   $("riskChart").innerHTML = perVendor.map((d) => {
     const flagPct = Math.round((d.flaggedAmt / max) * 100);
     const clearPct = Math.round((d.clearAmt / max) * 100);
@@ -537,9 +577,11 @@ function setFilter(v, sourceEl) {
   filterText = v;
   if ($("searchInput") && sourceEl !== $("searchInput")) $("searchInput").value = v;
   if ($("topSearch") && sourceEl !== $("topSearch")) $("topSearch").value = v;
-  if (state) renderInvoices();
+  if ($("ovSearch") && sourceEl !== $("ovSearch")) $("ovSearch").value = v;
+  if (state) { renderInvoices(); renderOverviewTable(); }
 }
 $("searchInput").addEventListener("input", (e) => setFilter(e.target.value, e.target));
+$("ovSearch").addEventListener("input", (e) => setFilter(e.target.value, e.target));
 $("topSearch").addEventListener("input", (e) => {
   setFilter(e.target.value, e.target);
   if (currentRoute().page !== "inbox") navigate("inbox");
@@ -598,9 +640,11 @@ $("themeBtn").addEventListener("click", () => {
 })();
 $("bellBtn").addEventListener("click", () => navigate("memory"));
 $("reviewBtn").addEventListener("click", () => { const w = worstInvoice(); if (w) goInvoice(w.id); });
-$("reviewBtnTop").addEventListener("click", () => { const w = worstInvoice(); if (w) goInvoice(w.id); });
+const _rbt = $("reviewBtnTop");
+if (_rbt) _rbt.addEventListener("click", () => { const w = worstInvoice(); if (w) goInvoice(w.id); });
+$("helpBtn").addEventListener("click", () => toast("Demo: Open INV-8841 → toggle Memory OFF vs ON → see 6 flags → Confirm fraud → CD-3120 escalates. Press / to search.", "success"));
 document.querySelectorAll("#statusFilters .fpill").forEach((p) => p.addEventListener("click", () => setStatusFilter(p.dataset.filter)));
-document.querySelectorAll(".nav-item, .brand").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.route)));
+document.querySelectorAll(".pill, .rail-btn[data-route], .brand").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.route)));
 document.querySelectorAll("[data-goto]").forEach((el) => el.addEventListener("click", () => navigate(el.dataset.goto)));
 
 greeting();
