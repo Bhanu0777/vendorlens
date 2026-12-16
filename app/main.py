@@ -55,6 +55,15 @@ app = FastAPI(title="VendorLens — Invoice Memory Agent", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+@app.middleware("http")
+async def no_cache_dashboard(request, call_next):
+    """Never serve a stale mix of old HTML + new JS after a UI update."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return response
+
+
 def _conn():
     _ensure_seeded()
     conn = sqlite3.connect(DB_PATH)
