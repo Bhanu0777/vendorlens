@@ -300,6 +300,32 @@ def vendor_profile(vendor_id: str):
     return {"vendor": vendor["name"], "baseline": _baseline_public(baseline), "synthesis": synthesis, "memory_mode": mem.mode}
 
 
+@app.post("/api/invoices/{invoice_id}/clear-disposition")
+def clear_disposition(invoice_id: int):
+    """Undo a disposition (backs the toast Undo action)."""
+    rows = _rows("SELECT * FROM inbox_invoices WHERE id=?", (invoice_id,))
+    if not rows:
+        raise HTTPException(404, "Invoice not found")
+    inv = rows[0]
+    vendor = _rows("SELECT * FROM vendors WHERE id=?", (inv["vendor_id"],))[0]
+    previous = inv["disposition"] or "(none)"
+    conn = _conn()
+    try:
+        conn.execute(
+            "UPDATE inbox_invoices SET disposition=NULL, disposition_note=NULL, status='pending' WHERE id=?",
+            (invoice_id,),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    mem.retain(
+        vendor["bank_id"],
+        f"Disposition withdrawn for {inv['invoice_number']} ({vendor['name']}) — "
+        f"previous decision '{previous}' was undone by the reviewer and the invoice returned to pending.",
+    )
+    return {"ok": True, "memory_mode": mem.mode}
+
+
 @app.get("/api/memory/shared")
 def shared_memory():
     """Retained memories in the cross-vendor fraud-pattern bank."""

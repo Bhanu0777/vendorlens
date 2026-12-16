@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="VendorLens — an Accounts Payable agent with Hindsight persistent memory. Remembers every vendor's normal behaviour and flags the invoice that breaks it.">
+<meta name="theme-color" content="#f7f8f5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f43f0a'/%3E%3Ccircle cx='32' cy='32' r='15' fill='none' stroke='white' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='white'/%3E%3C/svg%3E">
 <title>VendorLens — Invoice Memory Agent</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -29,7 +32,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input type="text" id="topSearch" placeholder="Search invoices…  ( / )">
       </label>
-      <button class="icon-btn" id="searchBtn" title="Search invoices" aria-label="Search">
+      <button class="icon-btn" id="refreshBtn" title="Refresh data" aria-label="Refresh data">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.3L21 8"/><path d="M21 3v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="searchBtn" title="Command palette (Ctrl+K)" aria-label="Open command palette">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
       <button class="icon-btn" id="bellBtn" title="Go to fraud patterns" aria-label="Alerts">
@@ -41,9 +47,18 @@
         <span class="switch"><input type="checkbox" id="memoryToggle" checked><span class="track"></span></span>
       </label>
       <span id="modeBadge" class="badge neutral">memory: …</span>
-      <div class="user-chip">
-        <span class="avatar">AP</span>
-        <span class="user-meta"><b>AP Manager</b><small>Accounts Payable</small></span>
+      <div class="user-wrap">
+        <button class="user-chip" id="userChip" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar">AP</span>
+          <span class="user-meta"><b>AP Manager</b><small>Accounts Payable</small></span>
+          <span class="user-chev">▾</span>
+        </button>
+        <div class="user-menu" id="userMenu" role="menu" hidden>
+          <button class="user-menu-item" id="menuTheme" role="menuitem">◐ Toggle dark / light</button>
+          <button class="user-menu-item" id="menuShortcuts" role="menuitem">⌨ Keyboard shortcuts</button>
+          <button class="user-menu-item" id="menuExport" role="menuitem">⬇ Export inbox CSV</button>
+          <button class="user-menu-item danger" id="menuReset" role="menuitem">↺ Reset demo</button>
+        </div>
       </div>
     </div>
     <span id="pageTitle" class="sr-only">Overview</span>
@@ -73,6 +88,19 @@
     <!-- ================= Main ================= -->
     <div class="main-wrap">
     <main class="content">
+      <div id="apiBanner" class="api-banner" hidden>
+        <span>⚠ Couldn&rsquo;t reach the VendorLens API. The server may be down or still starting.</span>
+        <button class="btn primary sm" id="retryBtn">Retry</button>
+      </div>
+      <div id="skeleton" aria-hidden="true">
+        <div class="sk sk-hero"></div>
+        <div class="sk-row">
+          <div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div>
+        </div>
+        <div class="sk-row">
+          <div class="sk sk-wide"></div><div class="sk sk-wide"></div>
+        </div>
+      </div>
 
       <!-- ============ PAGE: Overview ============ -->
       <section class="page" id="page-overview">
@@ -193,6 +221,7 @@
             <option value="amount">Sort: Amount</option>
             <option value="date">Sort: Newest</option>
           </select>
+          <button class="btn ghost sm" id="exportBtn" title="Download the filtered inbox as CSV">⬇ CSV</button>
         </div>
         <div class="filter-pills" id="statusFilters">
           <button class="fpill active" data-filter="all">All <span class="fcount" id="fcAll"></span></button>
@@ -204,7 +233,7 @@
         <div class="card inbox-card">
           <div class="table-wrap">
             <table>
-              <thead><tr><th></th><th>Invoice</th><th>Vendor</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
+              <thead><tr><th></th><th>Invoice</th><th>Vendor</th><th class="sortable" data-sort="amount" title="Sort by amount">Amount <span class="sort-ind">↕</span></th><th class="sortable" data-sort="risk" title="Sort by risk score">Status <span class="sort-ind">↕</span></th><th class="sortable" data-sort="date" title="Sort by date">Date <span class="sort-ind">↕</span></th><th></th></tr></thead>
               <tbody id="invoices"></tbody>
             </table>
           </div>
@@ -259,7 +288,7 @@
         </div>
       </section>
 
-      <footer>Demo data is fictional. Deterministic baselines are computed from seeded history; Hindsight stores vendor context, exceptions and fraud patterns. VendorLens flags invoices for human verification — it never blocks payments.</footer>
+      <footer>Demo data is fictional. Deterministic baselines are computed from seeded history; Hindsight stores vendor context, exceptions and fraud patterns. VendorLens flags invoices for human verification — it never blocks payments. <span id="updatedAt" class="updated-at"></span></footer>
     </main>
     </div>
   </div>
@@ -276,6 +305,41 @@
     </div>
   </div>
 </div>
+
+<!-- Command palette (Ctrl+K) -->
+<div class="modal-overlay" id="palette" hidden>
+  <div class="palette-card" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-input-row">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="paletteInput" placeholder="Jump to a page, invoice or vendor…">
+      <kbd>esc</kbd>
+    </div>
+    <div class="palette-results" id="paletteResults"></div>
+    <div class="palette-foot">↑↓ navigate · ↵ open · esc close</div>
+  </div>
+</div>
+
+<!-- Help / shortcuts modal -->
+<div class="modal-overlay" id="helpModal" hidden>
+  <div class="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h3 id="helpTitle">Demo guide &amp; keyboard shortcuts</h3>
+    <ol class="help-steps">
+      <li>Open <b>INV-8841</b> → toggle <b>Memory OFF</b> (agent: “invoice appears valid”) → toggle <b>ON</b>: 6 evidence flags.</li>
+      <li>Click <b>Confirm fraud</b> with a note — it&rsquo;s retained to Hindsight (toast has Undo).</li>
+      <li>Open <b>CD-3120</b>: amber → <b>HIGH RISK</b> via the shared fraud-pattern memory.</li>
+    </ol>
+    <table class="shortcut-table">
+      <tr><td><kbd>Ctrl/⌘ K</kbd></td><td>Command palette</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Search invoices</td></tr>
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>↵</kbd></td><td>Navigate palette</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close dialogs</td></tr>
+    </table>
+    <div class="modal-actions"><button class="btn primary sm" id="helpClose">Got it</button></div>
+  </div>
+</div>
+
+<!-- Scroll to top -->
+<button id="scrollTop" class="scroll-top" title="Back to top" aria-label="Back to top">↑</button>
 
 <!-- Toasts -->
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>

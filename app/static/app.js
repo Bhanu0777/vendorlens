@@ -15,12 +15,19 @@ function fmtDate(iso) {
   const d = new Date(iso + "T00:00:00");
   return isNaN(d) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
-function toast(msg, type = "success") {
+function toast(msg, type = "success", action = null) {
   const wrap = $("toastWrap");
   if (!wrap) return;
   const el = document.createElement("div");
   el.className = "toast " + type;
-  el.textContent = msg;
+  el.appendChild(document.createTextNode(msg));
+  if (action) {
+    const btn = document.createElement("button");
+    btn.className = "toast-action";
+    btn.textContent = action.label;
+    btn.addEventListener("click", async () => { el.remove(); await action.fn(); });
+    el.appendChild(btn);
+  }
   wrap.appendChild(el);
   setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 3400);
 }
@@ -103,9 +110,16 @@ async function load() {
     if (!res.ok) throw new Error("HTTP " + res.status);
   } catch (e) {
     toast("Could not reach the VendorLens API. Is the server running on port 8010?", "error");
+    const banner = $("apiBanner");
+    if (banner) banner.hidden = false;
     return;
   }
   state = await res.json();
+  document.body.classList.add("loaded");
+  const banner = $("apiBanner");
+  if (banner) banner.hidden = true;
+  const upd = $("updatedAt");
+  if (upd) upd.textContent = `Last updated ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}.`;
   $("modeBadge").textContent = state.memory_mode === "hindsight" ? "Hindsight ● live" : "local fallback";
   $("modeBadge").className = "badge " + (state.memory_mode === "hindsight" ? "green" : "neutral");
 
