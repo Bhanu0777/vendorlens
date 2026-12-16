@@ -1,0 +1,70 @@
+# VendorLens — Invoice Memory Agent
+
+**Remembers every vendor's normal behaviour. Flags the invoice that breaks it.**
+
+VendorLens is an Accounts Payable agent built for HackWithHyderabad 4.0 using
+**Hindsight** (Vectorize) as its persistent memory layer. A normal ERP/OCR tool
+checks whether an invoice is *valid*. VendorLens checks whether it is *normal
+for that vendor* — amount band, billing weekday, approver, bank account, terms —
+learned from 12 months of history, plus unstructured vendor context and past
+exception outcomes stored in Hindsight memory banks.
+
+## Run it
+
+```powershell
+cd D:\hacathon\vendorlens
+py -m pip install -r requirements.txt
+py -m app.seed
+py -m uvicorn app.main:app --port 8010
+```
+
+Open http://localhost:8010 (port 8010 used here because 8000 was already occupied;
+any free port works).
+
+No API keys are required to run the demo: without keys it uses a local memory
+fallback and deterministic evidence templates. For the judged submission, wire
+real Hindsight Cloud + Groq — see `.env.example` and `docs/HOW_HINDSIGHT_IS_USED.md`.
+Submission pack: `docs/SUBMISSION_CHECKLIST.md` (requirements mapping),
+`docs/DEMO_SCRIPT.md` (60-second + 3-minute judge script), and
+`docs/CONTENT_DRAFTS.md` (article / social post / video drafts to personalise).
+
+## Demo flow (2–3 minutes)
+
+1. **AP Inbox** shows 5 seeded invoices. Select **INV-8841** (Shree Ganesh, ₹4,85,000).
+2. Toggle **Hindsight Memory OFF** (top-right) and ask the agent — generic "invoice appears valid".
+3. Toggle **Memory ON** — 6 evidence flags appear: 5.7× median amount, Sunday billing (0/220 history),
+   never-seen bank account, first-time approver (intern), near-duplicate of paid INV-8839,
+   and terms changed Net 30 → Advance. Risk score 100/100 (HIGH RISK).
+4. Select the control invoice **INV-8850** — green pass, proving normal invoices are not flagged.
+5. On INV-8841 click **Confirm fraud** with a note — disposition is retained to memory.
+6. Select **CD-3120** (CloudDesk, normal amount but new bank account) — it escalates
+   amber → red with *"Matches a confirmed fraud pattern this week"* from shared memory.
+7. **Reset demo** restores the seeded state for the next judge run.
+
+## Architecture
+
+- `app/seed.py` — deterministic fictional data: 300 history invoices across 3 vendors
+  (12 months) + 5-invoice AP inbox (1 fraud, 1 pattern-match, 2 controls, 1 cold-start vendor).
+- `app/baseline.py` — vendor baselines computed in code (medians, weekday counts,
+  approver/bank frequencies). Never LLM-computed, so evidence counts are exact.
+- `app/engine.py` — invoice-vs-baseline flag engine + shared fraud-pattern escalation.
+- `app/memory.py` — Hindsight `retain/recall/reflect` wrapper (`hindsight-client`);
+  local JSONL fallback with identical signatures when no keys are configured.
+  Any Hindsight failure falls back to local so a live demo never hard-breaks.
+- `app/main.py` — FastAPI API (`/api/state`, `/ask`, `/disposition`, `/profile`, `/reset`)
+  + static dashboard. Groq (`openai/gpt-oss-120b`) used for explanations when
+  `GROQ_API_KEY` is set, with template fallback.
+- `app/static/` — single-page dashboard: vendor memory cards, AP inbox, evidence
+  panel, ask-agent, disposition recording, retained-memory list.
+
+## Tests
+
+```powershell
+py -m app.smoke   # asserts fraud=red, control=green, bank-change=amber, cold-start=insufficient
+```
+
+## Notes
+
+- All companies, people, GST numbers and amounts are fictional demo data.
+- VendorLens flags invoices for human verification; it does not block payments
+  or provide financial advice.

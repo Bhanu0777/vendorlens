@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VendorLens — Invoice Memory Agent</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>VendorLens</h1>
+    <p class="tag">Remembers every vendor&rsquo;s normal behaviour. Flags the invoice that breaks it.</p>
+  </div>
+  <div class="header-controls">
+    <label class="toggle">
+      <input type="checkbox" id="memoryToggle" checked>
+      <span>Hindsight Memory</span>
+    </label>
+    <span id="modeBadge" class="badge neutral">memory: …</span>
+    <button id="resetBtn" class="btn ghost">Reset demo</button>
+  </div>
+</header>
+
+<main>
+  <section class="col vendors-col">
+    <h2>Vendor Memory Cards</h2>
+    <div id="vendors"></div>
+  </section>
+
+  <section class="col inbox-col">
+    <h2>AP Inbox</h2>
+    <div id="invoices"></div>
+  </section>
+
+  <section class="col detail-col">
+    <h2>Invoice Detail</h2>
+    <div id="detail"><p class="muted">Select an invoice…</p></div>
+  </section>
+</main>
+
+<footer>
+  Demo data is fictional. Deterministic baselines are computed from seeded history;
+  Hindsight stores vendor context, exceptions and fraud patterns.
+</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

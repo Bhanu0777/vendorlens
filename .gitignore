@@ -1,0 +1,19 @@
+# Secrets — never commit keys
+.env
+
+# Generated demo state (recreated by `py -m app.seed`)
+data/*.db
+data/*.jsonl
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
