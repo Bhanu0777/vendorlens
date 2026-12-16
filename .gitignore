@@ -5,6 +5,10 @@
 data/*.db
 data/*.jsonl
 
+# Node / frontend (dist/ is committed pre-built so the demo runs without Node)
+node_modules/
+frontend/node_modules/
+
 # Python
 __pycache__/
 *.py[cod]

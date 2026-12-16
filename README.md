@@ -21,6 +21,20 @@ py -m uvicorn app.main:app --port 8010
 Open http://localhost:8010 (port 8010 used here because 8000 was already occupied;
 any free port works).
 
+The React frontend is pre-built in `frontend/dist/`, so no Node.js is needed
+to run the demo. To rebuild it after frontend changes (requires Node 18+):
+
+```powershell
+cd frontend
+npm install
+npm run build
+cd ..
+# then restart uvicorn as above
+```
+
+For frontend development with hot reload against the API:
+`cd frontend; npm run dev` → http://localhost:5173 (proxies `/api` to :8010).
+
 No API keys are required to run the demo: without keys it uses a local memory
 fallback and deterministic evidence templates. For the judged submission, wire
 real Hindsight Cloud + Groq — see `.env.example` and `docs/HOW_HINDSIGHT_IS_USED.md`.
@@ -31,7 +45,7 @@ Submission pack: `docs/SUBMISSION_CHECKLIST.md` (requirements mapping),
 ## Demo flow (2–3 minutes)
 
 1. **AP Inbox** shows 5 seeded invoices. Select **INV-8841** (Shree Ganesh, ₹4,85,000).
-2. Toggle **Hindsight Memory OFF** (sidebar memory card) and ask the agent — generic "invoice appears valid".
+2. Toggle **Hindsight Memory OFF** (top-bar Memory switch) and ask the agent — generic "invoice appears valid".
 3. Toggle **Memory ON** — 6 evidence flags appear: 5.7× median amount, Sunday billing (0/220 history),
    never-seen bank account, first-time approver (intern), near-duplicate of paid INV-8839,
    and terms changed Net 30 → Advance. Risk score 100/100 (HIGH RISK).
@@ -51,11 +65,18 @@ Submission pack: `docs/SUBMISSION_CHECKLIST.md` (requirements mapping),
 - `app/memory.py` — Hindsight `retain/recall/reflect` wrapper (`hindsight-client`);
   local JSONL fallback with identical signatures when no keys are configured.
   Any Hindsight failure falls back to local so a live demo never hard-breaks.
-- `app/main.py` — FastAPI API (`/api/state`, `/ask`, `/disposition`, `/profile`, `/reset`)
-  + static dashboard. Groq (`openai/gpt-oss-120b`) used for explanations when
-  `GROQ_API_KEY` is set, with template fallback.
-- `app/static/` — single-page dashboard: vendor memory cards, AP inbox, evidence
-  panel, ask-agent, disposition recording, retained-memory list.
+- `app/main.py` — FastAPI API (`/api/state`, `/ask`, `/disposition`, `/profile`,
+  `/memory/shared`, `/clear-disposition`, `/reset`) + serves the built React
+  frontend from `frontend/dist/` (legacy vanilla UI in `app/static/` remains as
+  an automatic fallback if the build is missing). Groq (`openai/gpt-oss-120b`)
+  used for explanations when `GROQ_API_KEY` is set, with template fallback.
+- `frontend/` — **React 19 + TypeScript + Vite + React Router + Tailwind CSS**,
+  full-screen multi-page app: Overview, AP Inbox (search/filter/sort/CSV export),
+  Invoice Detail (evidence, ask-agent, disposition + Undo, retained memories),
+  Vendors & Memory (billing-rhythm charts, Hindsight reflect), Fraud Patterns
+  (shared bank + disposition timeline). Extras: dark mode, toasts, confirm
+  modal, Ctrl+K command palette, skeleton loading, error banner with retry,
+  persisted theme/memory/route, scroll-to-top.
 
 ## Tests
 
