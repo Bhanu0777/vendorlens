@@ -487,3 +487,28 @@ details.mem-details summary { cursor: pointer; font-weight: 700; font-size: 13px
   .card { border: 1px solid #ccc; box-shadow: none; }
   body { background: #fff; }
 }
+
+/* ---------- True full-screen (edge-to-edge, viewport-height app) ---------- */
+body { padding: 0; }
+.app {
+  margin: 0; max-width: none; width: 100%;
+  height: 100dvh; min-height: 100dvh;
+  border-radius: 0; box-shadow: none;
+  padding: 18px 22px 14px;
+  overflow: hidden;
+}
+.body-row { flex: 1; min-height: 0; }
+.main-wrap { overflow-y: auto; min-height: 0; height: 100%; scrollbar-width: thin; }
+.main-wrap::-webkit-scrollbar { width: 8px; }
+.main-wrap::-webkit-scrollbar-thumb { background: #c9cdc2; border-radius: 999px; }
+.content { padding-top: 6px; }
+@media (max-width: 1020px) {
+  .app { height: 100dvh; overflow: hidden; }
+  .main-wrap { overflow-y: auto; height: auto; flex: 1; min-height: 0; }
+  .body-row { flex: 1; min-height: 0; }
+}
+@media (max-width: 720px) { body { padding: 0; } }
+@media print {
+  .app { height: auto; min-height: 0; overflow: visible; padding: 0; }
+  .main-wrap { overflow: visible; height: auto; }
+}
