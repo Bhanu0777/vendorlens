@@ -31,7 +31,7 @@ Submission pack: `docs/SUBMISSION_CHECKLIST.md` (requirements mapping),
 ## Demo flow (2–3 minutes)
 
 1. **AP Inbox** shows 5 seeded invoices. Select **INV-8841** (Shree Ganesh, ₹4,85,000).
-2. Toggle **Hindsight Memory OFF** (top-right) and ask the agent — generic "invoice appears valid".
+2. Toggle **Hindsight Memory OFF** (sidebar memory card) and ask the agent — generic "invoice appears valid".
 3. Toggle **Memory ON** — 6 evidence flags appear: 5.7× median amount, Sunday billing (0/220 history),
    never-seen bank account, first-time approver (intern), near-duplicate of paid INV-8839,
    and terms changed Net 30 → Advance. Risk score 100/100 (HIGH RISK).

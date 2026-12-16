@@ -7,160 +7,231 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<div class="shell" id="top">
+<div class="app">
 
-  <!-- ======= Top bar ======= -->
-  <header class="topbar">
-    <div class="brand">
+  <!-- ================= Sidebar ================= -->
+  <aside class="sidebar">
+    <button class="brand" data-route="overview" title="VendorLens home">
       <span class="logo">◉</span>
-      <span class="brand-name">VendorLens</span>
-    </div>
+      <span class="brand-text"><b>VendorLens</b><small>Invoice Memory Agent</small></span>
+    </button>
 
-    <nav class="pillnav" id="pillNav">
-      <button class="pill active" data-target="top">Overview</button>
-      <button class="pill" data-target="inboxCard">AP Inbox</button>
-      <button class="pill" data-target="vendorsCard">Vendors</button>
-      <button class="pill" data-target="detailCard">Memory</button>
+    <nav class="side-nav" id="sideNav">
+      <button class="nav-item" data-route="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-route="inbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/></svg>
+        AP Inbox <span class="nav-badge" id="inboxBadge" style="display:none">0</span>
+      </button>
+      <button class="nav-item" data-route="invoice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>
+        Invoice Detail <span class="nav-badge dark" id="invoiceBadge" style="display:none">—</span>
+      </button>
+      <button class="nav-item" data-route="vendors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+        Vendors &amp; Memory
+      </button>
+      <button class="nav-item" data-route="memory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Fraud Patterns <span class="nav-badge" id="sharedBadge" style="display:none">LIVE</span>
+      </button>
     </nav>
 
-    <div class="top-actions">
-      <button class="icon-btn" id="searchBtn" title="Search invoices" aria-label="Search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      </button>
-      <button class="icon-btn" title="Alerts" aria-label="Alerts">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-        <span class="dot"></span>
-      </button>
-      <label class="mem-toggle" title="Toggle Hindsight memory">
-        <span>Memory</span>
-        <span class="switch"><input type="checkbox" id="memoryToggle" checked><span class="track"></span></span>
-      </label>
-      <span id="modeBadge" class="badge neutral">memory: …</span>
-      <button id="resetBtn" class="btn ghost sm">Reset demo</button>
-      <div class="user-chip">
-        <span class="avatar">AP</span>
-        <span class="user-meta"><b>AP Manager</b><small>Accounts Payable</small></span>
+    <div class="side-card">
+      <div class="side-card-row">
+        <span>Hindsight Memory</span>
+        <label class="switch" title="Toggle Hindsight memory">
+          <input type="checkbox" id="memoryToggle" checked><span class="track"></span>
+        </label>
       </div>
+      <span id="modeBadge" class="badge neutral">memory: …</span>
+      <button id="resetBtn" class="btn ghost sm">↺ Reset demo</button>
+      <p class="side-note">Toggle OFF to see the stateless agent judge invoices in isolation.</p>
     </div>
-  </header>
 
-  <!-- ======= Greeting ======= -->
-  <div class="greeting-row">
-    <div>
-      <h1 id="greetingTitle">Good day, AP Team</h1>
-      <p class="sub">Stay on top of vendor payments, monitor invoice risk, and track what the agent remembers.</p>
+    <div class="user-chip">
+      <span class="avatar">AP</span>
+      <span class="user-meta"><b>AP Manager</b><small>Accounts Payable</small></span>
     </div>
-    <p class="tagline" id="greetingHint">Remembers every vendor&rsquo;s normal behaviour. Flags the invoice that breaks it.</p>
-  </div>
+  </aside>
 
-  <div class="layout">
-    <!-- ======= Icon rail ======= -->
-    <aside class="rail">
-      <button class="rail-btn active" data-target="top" title="Overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
-      <button class="rail-btn" data-target="inboxCard" title="AP Inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/></svg></button>
-      <button class="rail-btn" data-target="vendorsCard" title="Vendor memory"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></button>
-      <button class="rail-btn" data-target="detailCard" title="Invoice memory detail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/></svg></button>
-      <span class="rail-spacer"></span>
-      <button class="rail-btn" data-target="detailCard" title="Ask the agent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
-    </aside>
+  <!-- ================= Main ================= -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="crumb"><span class="crumb-root">VendorLens</span> <span class="crumb-sep">/</span> <b id="pageTitle">Overview</b></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="searchBtn" title="Search invoices" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" id="bellBtn" title="Go to fraud patterns" aria-label="Alerts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="dot"></span>
+        </button>
+        <button class="btn primary sm top-cta" id="reviewBtnTop">Review highest risk →</button>
+      </div>
+    </header>
 
-    <!-- ======= Main ======= -->
-    <main class="main">
-      <!-- Row 1: stats + chart -->
-      <section class="row stats-row">
-        <div class="card balance-card">
-          <div class="card-label">Payments at risk <span class="inr-chip">₹ INR</span></div>
-          <div class="big-num" id="statAtRisk">—</div>
-          <div class="delta up" id="statAtRiskSub">—</div>
-          <button class="btn primary" id="reviewBtn">Review highest risk →</button>
-          <div class="balance-foot">Flagged for verification · never auto-blocked</div>
-        </div>
+    <main class="content">
 
-        <div class="mini-stats">
-          <div class="card mini orange">
-            <div class="mini-head"><span>High risk</span><span class="mini-icon">▲</span></div>
-            <div class="mini-num" id="statHigh">—</div>
-            <div class="mini-sub" id="statHighSub">—</div>
+      <!-- ============ PAGE: Overview ============ -->
+      <section class="page" id="page-overview">
+        <div class="page-hero">
+          <div>
+            <h1 id="greetingTitle">Good day, AP Team</h1>
+            <p class="sub">Remembers every vendor&rsquo;s normal behaviour. Flags the invoice that breaks it.</p>
           </div>
-          <div class="card mini">
-            <div class="mini-head"><span>Needs verify</span><span class="mini-icon">◎</span></div>
-            <div class="mini-num" id="statVerify">—</div>
-            <div class="mini-sub" id="statVerifySub">—</div>
-          </div>
-          <div class="card mini">
-            <div class="mini-head"><span>Passed clear</span><span class="mini-icon">✓</span></div>
-            <div class="mini-num" id="statPass">—</div>
-            <div class="mini-sub" id="statPassSub">—</div>
-          </div>
-          <div class="card mini">
-            <div class="mini-head"><span>Memories retained</span><span class="mini-icon">◈</span></div>
-            <div class="mini-num" id="statMemories">—</div>
-            <div class="mini-sub" id="statMemoriesSub">—</div>
+          <div class="hero-actions">
+            <button class="btn ghost" data-goto="inbox">Open AP Inbox</button>
+            <button class="btn orange" id="reviewBtn">Review highest risk →</button>
           </div>
         </div>
 
-        <div class="card chart-card">
-          <div class="card-head-row">
-            <div>
-              <h3>Risk exposure by vendor</h3>
-              <p class="muted-sm">Inbox amount in a certain risk band</p>
+        <div class="ov-grid">
+          <div class="card balance-card">
+            <div class="card-label">Payments at risk <span class="inr-chip">₹ INR</span></div>
+            <div class="big-num" id="statAtRisk">—</div>
+            <div id="statAtRiskSub">—</div>
+            <div class="balance-foot">Flagged for verification · never auto-blocked</div>
+          </div>
+          <div class="mini-stats">
+            <div class="card mini orange">
+              <div class="mini-head"><span>High risk</span><span class="mini-icon">▲</span></div>
+              <div class="mini-num" id="statHigh">—</div><div class="mini-sub" id="statHighSub">—</div>
             </div>
-            <div class="legend"><span class="lg flag"></span>Flagged <span class="lg clear"></span>Clear</div>
+            <div class="card mini">
+              <div class="mini-head"><span>Needs verify</span><span class="mini-icon">◎</span></div>
+              <div class="mini-num" id="statVerify">—</div><div class="mini-sub" id="statVerifySub">—</div>
+            </div>
+            <div class="card mini">
+              <div class="mini-head"><span>Passed clear</span><span class="mini-icon">✓</span></div>
+              <div class="mini-num" id="statPass">—</div><div class="mini-sub" id="statPassSub">—</div>
+            </div>
+            <div class="card mini">
+              <div class="mini-head"><span>Memories retained</span><span class="mini-icon">◈</span></div>
+              <div class="mini-num" id="statMemories">—</div><div class="mini-sub" id="statMemoriesSub">—</div>
+            </div>
           </div>
-          <div class="chart" id="riskChart"><p class="muted-sm">Loading chart…</p></div>
+          <div class="card chart-card">
+            <div class="card-head-row">
+              <div><h3>Risk exposure by vendor</h3><p class="muted-sm">Inbox amount in a certain risk band</p></div>
+              <div class="legend"><span class="lg flag"></span>Flagged <span class="lg clear"></span>Clear</div>
+            </div>
+            <div class="chart" id="riskChart"><p class="muted-sm">Loading chart…</p></div>
+          </div>
         </div>
-      </section>
 
-      <!-- Row 2: coverage + vendor banks | AP inbox -->
-      <section class="row mid-row">
-        <div class="left-col">
+        <div class="ov-row2">
+          <div class="card">
+            <div class="card-head-row">
+              <div><h3>Flagged invoices</h3><p class="muted-sm">Highest risk first — click to inspect the evidence</p></div>
+              <button class="btn ghost sm" data-goto="inbox">View all →</button>
+            </div>
+            <div id="overviewFlagged"><p class="muted-sm">Loading…</p></div>
+          </div>
           <div class="card">
             <h3>Memory coverage</h3>
             <div class="progress"><div class="progress-fill" id="coverageBar" style="width:0%"></div></div>
             <div class="progress-meta"><span id="coverageText">—</span><span id="coveragePct"></span></div>
-          </div>
-
-          <div class="card" id="vendorsCard">
-            <div class="card-head-row">
-              <h3>Vendor banks</h3>
-              <span class="muted-sm" id="vendorsCount"></span>
+            <div class="coverage-note">
+              <p><b>How the agent learns</b></p>
+              <ol class="learn-steps">
+                <li><b>Learn</b> — baselines from 12 months of history per vendor.</li>
+                <li><b>Flag</b> — invoices that break that vendor&rsquo;s pattern, with exact evidence counts.</li>
+                <li><b>Retain</b> — every human disposition goes to Hindsight; confirmed fraud patterns transfer across vendors.</li>
+              </ol>
             </div>
-            <div id="vendors"><p class="muted-sm">Loading vendors…</p></div>
           </div>
         </div>
 
-        <div class="card inbox-card" id="inboxCard">
+        <div class="card">
           <div class="card-head-row">
-            <h3>Recent invoices</h3>
-            <div class="inbox-tools">
-              <label class="search-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="text" id="searchInput" placeholder="Search invoice, vendor, approver…">
-              </label>
-            </div>
+            <div><h3>Vendor banks</h3><p class="muted-sm">Each vendor&rsquo;s remembered bank, approver and median</p></div>
+            <button class="btn ghost sm" data-goto="vendors">All vendors &amp; memory →</button>
           </div>
+          <div class="vendor-preview" id="overviewVendors"><p class="muted-sm">Loading vendors…</p></div>
+        </div>
+      </section>
+
+      <!-- ============ PAGE: AP Inbox ============ -->
+      <section class="page" id="page-inbox">
+        <div class="page-hero">
+          <div>
+            <h1>AP Inbox</h1>
+            <p class="sub" id="inboxSub">Every invoice, judged against its vendor&rsquo;s memory. Click a row for the evidence.</p>
+          </div>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="text" id="searchInput" placeholder="Search invoice, vendor, approver…">
+          </label>
+        </div>
+        <div class="filter-pills" id="statusFilters">
+          <button class="fpill active" data-filter="all">All <span class="fcount" id="fcAll"></span></button>
+          <button class="fpill" data-filter="red">High risk <span class="fcount" id="fcRed"></span></button>
+          <button class="fpill" data-filter="amber">Verify <span class="fcount" id="fcAmber"></span></button>
+          <button class="fpill" data-filter="green">Pass <span class="fcount" id="fcGreen"></span></button>
+          <button class="fpill" data-filter="insufficient">No baseline <span class="fcount" id="fcIns"></span></button>
+        </div>
+        <div class="card inbox-card">
           <div class="table-wrap">
             <table>
               <thead><tr><th></th><th>Invoice</th><th>Vendor</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
               <tbody id="invoices"></tbody>
             </table>
           </div>
-          <p class="muted-sm foot-note">Click a row to inspect its memory evidence below.</p>
         </div>
       </section>
 
-      <!-- Row 3: invoice detail -->
-      <section class="card detail-card" id="detailCard">
-        <div class="card-head-row">
-          <h3>Invoice detail &amp; memory evidence</h3>
-          <span class="muted-sm" id="detailHint">Select an invoice above</span>
+      <!-- ============ PAGE: Invoice Detail ============ -->
+      <section class="page" id="page-invoice">
+        <div class="detail-toprow">
+          <button class="btn ghost sm" data-goto="inbox">← Back to inbox</button>
+          <div class="invoice-switcher" id="invoiceSwitcher"></div>
         </div>
         <div id="detail"><p class="muted-sm">Select an invoice…</p></div>
       </section>
+
+      <!-- ============ PAGE: Vendors & Memory ============ -->
+      <section class="page" id="page-vendors">
+        <div class="page-hero">
+          <div>
+            <h1>Vendors &amp; Memory</h1>
+            <p class="sub">One Hindsight memory bank per vendor — baselines, billing rhythm, exceptions and everything the agent remembers.</p>
+          </div>
+        </div>
+        <div class="vendor-grid" id="vendorsGrid"><p class="muted-sm">Loading vendors…</p></div>
+      </section>
+
+      <!-- ============ PAGE: Fraud Patterns ============ -->
+      <section class="page" id="page-memory">
+        <div class="page-hero">
+          <div>
+            <h1>Fraud Patterns</h1>
+            <p class="sub">The shared `fraud-patterns-shared` memory bank — lessons learned from one vendor, applied to all.</p>
+          </div>
+          <span id="sharedState" class="badge neutral">shared memory: …</span>
+        </div>
+
+        <div class="flow-row" id="flowRow"></div>
+
+        <div class="memory-grid">
+          <div class="card">
+            <h3>Shared memory bank</h3>
+            <p class="muted-sm">Retained patterns from confirmed dispositions, across every vendor.</p>
+            <div id="sharedList" style="margin-top:14px"><p class="muted-sm">Loading…</p></div>
+          </div>
+          <div class="card">
+            <h3>Disposition timeline</h3>
+            <p class="muted-sm">Every human decision the agent has retained as memory.</p>
+            <div id="timelineList" style="margin-top:14px"><p class="muted-sm">Loading…</p></div>
+          </div>
+        </div>
+      </section>
+
+      <footer>Demo data is fictional. Deterministic baselines are computed from seeded history; Hindsight stores vendor context, exceptions and fraud patterns. VendorLens flags invoices for human verification — it never blocks payments.</footer>
     </main>
   </div>
-
-  <footer>Demo data is fictional. Deterministic baselines are computed from seeded history; Hindsight stores vendor context, exceptions and fraud patterns. VendorLens flags invoices for human verification — it never blocks payments.</footer>
 </div>
 <script src="/static/app.js"></script>
 </body>

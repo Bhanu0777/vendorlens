@@ -14,7 +14,7 @@ py -m uvicorn app.main:app --port 8010
 # open http://localhost:8010  ->  click "Reset demo" once for a pristine state
 ```
 
-Verify the badge top-right reads `memory: Hindsight ●` (real submission
+Verify the badge in the sidebar memory card reads `memory: Hindsight ●` (real submission
 mode). If it says `local fallback`, check `.env` (see `.env.example`) —
 the demo still runs, but judges must see real Hindsight.
 
@@ -65,5 +65,5 @@ the demo still runs, but judges must see real Hindsight.
 
 - Hindsight/Groq down → app falls back to local memory + template answers;
   the evidence panel (computed deterministically in code) still works.
-- Wrong state → **Reset demo** (top-right) restores the seeded inbox,
+- Wrong state → **Reset demo** (sidebar memory card) restores the seeded inbox,
   history and memories. Verified flow: `py -m app.smoke` → `SMOKE PASS`.

@@ -300,6 +300,16 @@ def vendor_profile(vendor_id: str):
     return {"vendor": vendor["name"], "baseline": _baseline_public(baseline), "synthesis": synthesis, "memory_mode": mem.mode}
 
 
+@app.get("/api/memory/shared")
+def shared_memory():
+    """Retained memories in the cross-vendor fraud-pattern bank."""
+    return {
+        "bank_id": "fraud-patterns-shared",
+        "memories": mem.list_memories("fraud-patterns-shared", limit=50),
+        "mode": mem.mode,
+    }
+
+
 @app.post("/api/reset")
 def reset_demo():
     seed_database()
