@@ -8,7 +8,44 @@ const fmt = (n) => "₹" + Number(n).toLocaleString("en-IN");
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const memoryOn = () => $("memoryToggle").checked;
+let sortMode = "risk";
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+function fmtDate(iso) {
+  const d = new Date(iso + "T00:00:00");
+  return isNaN(d) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+function toast(msg, type = "success") {
+  const wrap = $("toastWrap");
+  if (!wrap) return;
+  const el = document.createElement("div");
+  el.className = "toast " + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 3400);
+}
+function animateCount(el, to, formatter) {
+  if (!el) return;
+  const start = performance.now(), dur = 650;
+  const step = (t) => {
+    const p = Math.min(1, (t - start) / dur);
+    el.textContent = formatter(Math.round(to * (1 - Math.pow(1 - p, 3))));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function scoreRing(score, level) {
+  const color = { red: "#d92d20", amber: "#e8860a", green: "#12995a", insufficient: "#98a2b3" }[level] || "#98a2b3";
+  const c = 2 * Math.PI * 30;
+  const filled = Math.round((score / 100) * c);
+  return `<div class="score-ring" title="Risk score ${score}/100">
+    <svg width="72" height="72" viewBox="0 0 72 72">
+      <circle cx="36" cy="36" r="30" fill="none" stroke="var(--line)" stroke-width="7"/>
+      <circle cx="36" cy="36" r="30" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${filled} ${c}"/>
+    </svg>
+    <div class="ring-num">${score}</div><div class="ring-lab">RISK SCORE</div>
+  </div>`;
+}
 const PAGE_TITLES = { overview: "Overview", inbox: "AP Inbox", invoice: "Invoice Detail", vendors: "Vendors & Memory", memory: "Fraud Patterns" };
 
 function levelLabel(level) {
@@ -42,7 +79,11 @@ function applyRoute() {
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
   const el = $("page-" + page);
   if (el) el.classList.add("active");
-  document.querySelectorAll(".nav-item").forEach((n) => n.classList.toggle("active", n.dataset.route === page));
+  document.querySelectorAll(".nav-item").forEach((n) => {
+    const on = n.dataset.route === page;
+    n.classList.toggle("active", on);
+    if (on) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current");
+  });
   $("pageTitle").textContent = PAGE_TITLES[page] || "Overview";
   window.scrollTo({ top: 0 });
   if (page === "invoice" && state) {
@@ -55,7 +96,14 @@ window.addEventListener("hashchange", applyRoute);
 
 /* ---------------- Load ---------------- */
 async function load() {
-  const res = await fetch("/api/state");
+  let res;
+  try {
+    res = await fetch("/api/state");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+  } catch (e) {
+    toast("Could not reach the VendorLens API. Is the server running on port 8010?", "error");
+    return;
+  }
   state = await res.json();
   $("modeBadge").textContent = state.memory_mode === "hindsight" ? "Hindsight ● live" : "local fallback";
   $("modeBadge").className = "badge " + (state.memory_mode === "hindsight" ? "green" : "neutral");
@@ -98,17 +146,17 @@ function renderOverview() {
   const learned = state.vendors.filter((v) => v.baseline).length;
   const historyTotal = state.vendors.reduce((s, v) => s + (v.history_count || 0), 0);
 
-  $("statAtRisk").textContent = fmt(flagged.reduce((s, i) => s + i.amount, 0));
+  animateCount($("statAtRisk"), flagged.reduce((s, i) => s + i.amount, 0), fmt);
   $("statAtRiskSub").innerHTML = flagged.length
     ? `<div class="flagged-line">▲ ${flagged.length} invoice${flagged.length === 1 ? "" : "s"} flagged <span>of ${invs.length} in inbox</span></div>`
     : `<div class="flagged-line ok">All clear — nothing flagged</div>`;
-  $("statHigh").textContent = high.length;
+  animateCount($("statHigh"), high.length, (n) => n);
   $("statHighSub").innerHTML = high.length ? `<b>${fmt(high.reduce((s, i) => s + i.amount, 0))}</b> held for verification` : "Nothing high-risk";
-  $("statVerify").textContent = verify.length;
+  animateCount($("statVerify"), verify.length, (n) => n);
   $("statVerifySub").innerHTML = verify.length ? `${fmt(verify.reduce((s, i) => s + i.amount, 0))} needs a second look` : "Nothing awaiting verify";
-  $("statPass").textContent = pass.length;
+  animateCount($("statPass"), pass.length, (n) => n);
   $("statPassSub").innerHTML = `${noBase.length} new vendor${noBase.length === 1 ? "" : "s"} without baseline`;
-  $("statMemories").textContent = memories;
+  animateCount($("statMemories"), memories, (n) => n);
   $("statMemoriesSub").innerHTML = `across ${state.vendors.length} vendor banks`;
 
   const pct = state.vendors.length ? Math.round((learned / state.vendors.length) * 100) : 0;
@@ -123,7 +171,7 @@ function renderOverview() {
     <button class="flagged-row" onclick="goInvoice(${inv.id})">
       <span class="status ${inv.evaluation.level}"><span class="sdot"></span>${levelLabel(inv.evaluation.level)}</span>
       <span><b>${esc(inv.invoice_number)}</b> · ${esc(vendorName(inv.vendor_id))}
-        <span class="meta">${esc(inv.date)} (${esc(inv.weekday)}) · score ${inv.evaluation.score}/100 · ${esc(inv.approver)}</span></span>
+        <span class="meta">${fmtDate(inv.date)} (${esc(inv.weekday)}) · score ${inv.evaluation.score}/100 · ${esc(inv.approver)}</span></span>
       <span class="amt">${fmt(inv.amount)}</span>
     </button>`).join("")
     : `<p class="muted-sm">No flagged invoices right now. Normal invoices are passing — exactly what we want.</p>`;
@@ -192,7 +240,9 @@ function renderInvoices() {
     if (statusFilter !== "all" && inv.evaluation.level !== statusFilter) return false;
     if (!q) return true;
     return `${inv.invoice_number} ${vendorName(inv.vendor_id)} ${inv.approver} ${inv.weekday}`.toLowerCase().includes(q);
-  });
+  }).sort((a, b) => sortMode === "amount" ? b.amount - a.amount
+    : sortMode === "date" ? (a.date < b.date ? 1 : -1)
+    : b.evaluation.score - a.evaluation.score);
   $("inboxSub").textContent = rows.length === state.invoices.length
     ? "Every invoice, judged against its vendor\u2019s memory. Click a row for the evidence."
     : `Showing ${rows.length} of ${state.invoices.length} invoices.`;
@@ -206,15 +256,16 @@ function renderInvoices() {
       <td>${esc(vendorName(inv.vendor_id))}<div class="inv-meta">${esc(inv.approver)}</div></td>
       <td class="amount">${fmt(inv.amount)}</td>
       <td><span class="status ${ev.level}"><span class="sdot"></span>${levelLabel(ev.level)}</span>${dispBadge}</td>
-      <td style="white-space:nowrap">${esc(inv.date)}</td>
+      <td style="white-space:nowrap" title="${esc(inv.date)}">${fmtDate(inv.date)}</td>
       <td class="row-arrow">›</td>
     </tr>`;
   }).join("") || `<tr><td colspan="7" class="muted-sm" style="padding:18px 10px">No invoices match the current filter.</td></tr>`;
 }
 function viewVendorInvoices(name) {
   filterText = name;
-  const si = $("searchInput");
+  const si = $("searchInput"), ts = $("topSearch");
   if (si) si.value = name;
+  if (ts) ts.value = name;
   setStatusFilter("all");
   navigate("inbox");
 }
@@ -273,9 +324,9 @@ function renderDetail(preferredId) {
         <div>
           <div class="inv-head">
             <h3>${esc(inv.invoice_number)}</h3>
-            <span class="badge ${ev.level}">${levelLabel(ev.level)} · ${ev.score}/100</span>
+            <span style="display:flex;align-items:center;gap:14px">${scoreRing(ev.score, ev.level)}<span class="badge ${ev.level}">${levelLabel(ev.level)}</span></span>
           </div>
-          <p class="muted-sm">${vendor ? esc(vendor.name) : esc(inv.vendor_id)} · ${esc(inv.date)} (${esc(inv.weekday)})</p>
+          <p class="muted-sm" style="margin-top:20px">${vendor ? esc(vendor.name) : esc(inv.vendor_id)} · ${fmtDate(inv.date)} (${esc(inv.weekday)})</p>
           <div class="amount" style="font-size:26px;margin-top:10px">${fmt(inv.amount)}</div>
           <dl class="kv detail-kv">
             <dt>Approver</dt><dd>${esc(inv.approver)}</dd>
@@ -288,11 +339,11 @@ function renderDetail(preferredId) {
           ${flagsHtml(inv)}
           ${baselineBoxHtml(inv)}
         </div>
-        <div>
+        <div class="detail-side">
           <h4 style="margin-top:0">Ask the agent</h4>
           <div class="ask-row">
             <input type="text" id="askInput" value="Why is this invoice suspicious? What should I do next?">
-            <button class="btn primary" onclick="askAgent(${inv.id})">Ask · memory ${memoryOn() ? "ON" : "OFF"}</button>
+            <button class="btn primary" onclick="askAgent(${inv.id}, this)">Ask · memory ${memoryOn() ? "ON" : "OFF"}</button>
           </div>
           <div id="askAnswer" class="answer" style="display:none"></div>
           <h4>Record disposition — retained to memory</h4>
@@ -314,17 +365,24 @@ function renderDetail(preferredId) {
     </div>`;
 }
 
-async function askAgent(id) {
+async function askAgent(id, btn) {
   const q = $("askInput").value;
   const box = $("askAnswer");
   box.style.display = "block";
   box.textContent = "Thinking…";
-  const res = await fetch(`/api/invoices/${id}/ask`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question: q, use_memory: memoryOn() }),
-  });
-  const data = await res.json();
-  box.textContent = data.answer;
+  if (btn) btn.classList.add("loading");
+  try {
+    const res = await fetch(`/api/invoices/${id}/ask`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, use_memory: memoryOn() }),
+    });
+    const data = await res.json();
+    box.textContent = data.answer;
+  } catch (e) {
+    box.textContent = "The agent could not be reached. The evidence panel above is unaffected.";
+    toast("Ask-the-agent failed — check the server is running.", "error");
+  }
+  if (btn) btn.classList.remove("loading");
 }
 
 async function disposition(id, decision) {
@@ -334,7 +392,12 @@ async function disposition(id, decision) {
     body: JSON.stringify({ decision, note }),
   });
   const data = await res.json();
-  if (data.ok) await load();
+  if (data.ok) {
+    toast(`Disposition retained to memory: ${decision.replace(/_/g, " ")}`);
+    await load();
+  } else {
+    toast("Could not record that disposition.", "error");
+  }
 }
 
 /* ---------------- Vendors page ---------------- */
@@ -392,13 +455,17 @@ async function reflectVendor(vendorId, btn) {
   box.textContent = "Reflecting over this vendor\u2019s memory bank…";
   const old = btn.textContent;
   btn.textContent = "Reflecting…";
+  btn.classList.add("loading");
   try {
     const data = await (await fetch(`/api/vendors/${vendorId}/profile`)).json();
     box.textContent = data.synthesis;
+    toast("Memory reflection ready");
   } catch (e) {
     box.textContent = "Reflect failed — memory service unreachable. The deterministic baseline above is unaffected.";
+    toast("Reflect failed — memory service unreachable.", "error");
   }
   btn.textContent = old;
+  btn.classList.remove("loading");
 }
 
 /* ---------------- Fraud Patterns page ---------------- */
@@ -440,14 +507,95 @@ function renderMemoryPage() {
 function worstInvoice() {
   return state ? [...state.invoices].sort((a, b) => b.evaluation.score - a.evaluation.score)[0] : null;
 }
-$("memoryToggle").addEventListener("change", () => { if (state) renderDetail(selectedId); });
+$("memoryToggle").addEventListener("change", () => {
+  if (state) renderDetail(selectedId);
+  toast(memoryOn() ? "Memory ON — the agent now recalls vendor history" : "Memory OFF — agent is judging in isolation", memoryOn() ? "success" : "warn");
+});
+
+/* Reset with confirmation modal */
+let resetResolver = null;
+function confirmReset() {
+  return new Promise((resolve) => { resetResolver = resolve; $("confirmModal").hidden = false; $("confirmYes").focus(); });
+}
+function closeConfirm(val) {
+  $("confirmModal").hidden = true;
+  if (resetResolver) { resetResolver(val); resetResolver = null; }
+}
+$("confirmNo").addEventListener("click", () => closeConfirm(false));
+$("confirmYes").addEventListener("click", () => closeConfirm(true));
+$("confirmModal").addEventListener("click", (e) => { if (e.target === $("confirmModal")) closeConfirm(false); });
 $("resetBtn").addEventListener("click", async () => {
+  if (!(await confirmReset())) return;
   await fetch("/api/reset", { method: "POST" });
   selectedId = null;
   await load();
+  toast("Demo reset — seeded inbox, history and memories restored");
 });
-$("searchInput").addEventListener("input", (e) => { filterText = e.target.value; renderInvoices(); });
+
+/* Search: inbox box + top-bar box stay in sync */
+function setFilter(v, sourceEl) {
+  filterText = v;
+  if ($("searchInput") && sourceEl !== $("searchInput")) $("searchInput").value = v;
+  if ($("topSearch") && sourceEl !== $("topSearch")) $("topSearch").value = v;
+  if (state) renderInvoices();
+}
+$("searchInput").addEventListener("input", (e) => setFilter(e.target.value, e.target));
+$("topSearch").addEventListener("input", (e) => {
+  setFilter(e.target.value, e.target);
+  if (currentRoute().page !== "inbox") navigate("inbox");
+});
 $("searchBtn").addEventListener("click", () => { navigate("inbox"); setTimeout(() => $("searchInput").focus(), 120); });
+$("sortSelect").addEventListener("change", (e) => { sortMode = e.target.value; renderInvoices(); });
+
+/* Keyboard: "/" focuses search, Esc closes modal */
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (e.key === "Escape" && !$("confirmModal").hidden) { closeConfirm(false); return; }
+  if (e.key === "/" && !["input", "textarea", "select"].includes(tag)) {
+    e.preventDefault();
+    navigate("inbox");
+    setTimeout(() => $("searchInput").focus(), 120);
+  }
+});
+
+/* Copy / print evidence */
+async function copySummary() {
+  const inv = state && state.invoices.find((i) => i.id === selectedId);
+  if (!inv) return;
+  const ev = inv.evaluation;
+  const lines = [
+    `VendorLens evidence — ${inv.invoice_number} (${vendorName(inv.vendor_id)})`,
+    `Amount ${fmt(inv.amount)} · ${inv.date} (${inv.weekday}) · Approver ${inv.approver} · Bank ${inv.bank_account} · Terms ${inv.terms || "-"}`,
+    `Verdict: ${levelLabel(ev.level)} (${ev.score}/100)`,
+    ...(ev.flags.length ? ev.flags.map((f) => `- ${f.title}: ${f.evidence}`) : ["- No anomalies against the learned baseline."]),
+  ];
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    toast("Evidence summary copied to clipboard");
+  } catch (e) {
+    toast("Copy failed — clipboard unavailable in this browser.", "error");
+  }
+}
+$("copyBtn").addEventListener("click", copySummary);
+$("printBtn").addEventListener("click", () => window.print());
+
+/* Dark mode (persisted) */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("vendorlens-theme", t); } catch (e) {}
+  $("themeBtn").setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+}
+$("themeBtn").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  toast(next === "dark" ? "Dark mode on" : "Light mode on", "success");
+});
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem("vendorlens-theme"); } catch (e) {}
+  const initial = saved || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(initial);
+})();
 $("bellBtn").addEventListener("click", () => navigate("memory"));
 $("reviewBtn").addEventListener("click", () => { const w = worstInvoice(); if (w) goInvoice(w.id); });
 $("reviewBtnTop").addEventListener("click", () => { const w = worstInvoice(); if (w) goInvoice(w.id); });
