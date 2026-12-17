@@ -27,6 +27,8 @@ import Overview from "./pages/Overview";
 import Inbox from "./pages/Inbox";
 import InvoiceDetail from "./pages/InvoiceDetail";
 import Vendors from "./pages/Vendors";
+import VendorDetail from "./pages/VendorDetail";
+import MemoryBanks from "./pages/MemoryBanks";
 import FraudPatterns from "./pages/FraudPatterns";
 
 const PAGE_DEFS = [
@@ -34,6 +36,7 @@ const PAGE_DEFS = [
   { path: "/inbox", label: "AP Inbox", sub: "All invoices and their verdicts" },
   { path: "/invoice", label: "Invoice Detail", sub: "Evidence, ask the agent, dispositions" },
   { path: "/vendors", label: "Vendors & Memory", sub: "Per-vendor baselines and memories" },
+  { path: "/banks", label: "Memory Banks", sub: "Every Hindsight bank at a glance" },
   { path: "/memory", label: "Fraud Patterns", sub: "Shared cross-vendor learning" },
 ];
 
@@ -217,7 +220,7 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
       title: v.name,
       sub: v.baseline ? `Median ₹${v.baseline.median_amount.toLocaleString("en-IN")} · ${v.bank_id}` : "No baseline yet",
       kind: "Vendor",
-      run: () => navigate("/vendors"),
+      run: () => navigate(`/vendors/${v.id}`),
     }));
     return [...pages, ...invoices, ...vendors];
   }, [state, navigate]);
@@ -252,6 +255,9 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
           </NavLink>
           <NavLink to="/vendors" className={navCls}>
             Vendors
+          </NavLink>
+          <NavLink to="/banks" className={navCls}>
+            Memory Banks
           </NavLink>
           <NavLink to="/memory" className={navCls}>
             Fraud Patterns{" "}
@@ -412,7 +418,10 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
               ) : null
             ) : (
               <Routes>
-                <Route path="/" element={<Overview state={state} filterText={filterText} setFilter={setFilterText} />} />
+                <Route
+                  path="/"
+                  element={<Overview state={state} filterText={filterText} setFilter={setFilterText} toast={toast} />}
+                />
                 <Route
                   path="/inbox"
                   element={<Inbox state={state} filterText={filterText} setFilter={setFilterText} toast={toast} />}
@@ -422,8 +431,16 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
                   element={<InvoiceDetail state={state} memoryOn={memoryOn} reload={reload} toast={toast} />}
                 />
                 <Route path="/vendors" element={<Vendors state={state} setFilter={setFilterText} toast={toast} />} />
+                <Route
+                  path="/vendors/:id"
+                  element={<VendorDetail state={state} setFilter={setFilterText} toast={toast} />}
+                />
+                <Route path="/banks" element={<MemoryBanks state={state} shared={shared} />} />
                 <Route path="/memory" element={<FraudPatterns state={state} shared={shared} />} />
-                <Route path="*" element={<Overview state={state} filterText={filterText} setFilter={setFilterText} />} />
+                <Route
+                  path="*"
+                  element={<Overview state={state} filterText={filterText} setFilter={setFilterText} toast={toast} />}
+                />
               </Routes>
             )}
             <footer>

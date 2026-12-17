@@ -16,6 +16,8 @@ import { DataGridPagination } from "@/components/reui/data-grid/data-grid-pagina
 import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll-area";
 import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import { Badge } from "@/components/reui/badge";
+import { Button } from "@/components/ui/button";
+import { EyeIcon } from "lucide-react";
 import type { AppState, Invoice } from "../types";
 import { fmt, fmtDate, levelLabel, vendorName } from "../components";
 
@@ -54,10 +56,12 @@ export default function InvoiceGrid({
   state,
   rows,
   onRowClick,
+  onQuickView,
 }: {
   state: AppState;
   rows: Invoice[];
   onRowClick: (id: number) => void;
+  onQuickView?: (inv: Invoice) => void;
 }) {
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
   const [sorting, setSorting] = useState<SortingState>([{ id: "score", desc: true }]);
@@ -130,8 +134,34 @@ export default function InvoiceGrid({
         enableSorting: true,
         enableHiding: false,
       },
+      ...(onQuickView
+        ? [
+            {
+              id: "actions",
+              header: "",
+              cell: ({ row }: { row: { original: Invoice } }) => (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-8"
+                  aria-label={`Quick view ${row.original.invoice_number}`}
+                  title="Quick view"
+                  onClick={(e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    onQuickView(row.original);
+                  }}
+                >
+                  <EyeIcon aria-hidden="true" />
+                </Button>
+              ),
+              size: 52,
+              enableSorting: false,
+              enableHiding: false,
+            } as ColumnDef<DataGridFeatures, Invoice>,
+          ]
+        : []),
     ],
-    [state]
+    [state, onQuickView]
   );
 
   const table = useTable({

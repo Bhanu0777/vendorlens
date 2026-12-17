@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { AppState, Baseline } from "../types";
-import { fmt } from "../components";
+import { fmt, ReflectDialog } from "../components";
 import { reflectVendor } from "../api";
 import { DispositionBadge } from "../components/InvoiceGrid";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-function WeekdayChart({ b }: { b: Baseline }) {
+export function WeekdayChart({ b }: { b: Baseline }) {
   const counts = WEEKDAYS.map((d) => b.weekday_counts[d] || 0);
   const max = Math.max(...counts, 1);
   return (
@@ -41,7 +41,8 @@ export default function Vendors({
 }) {
   const navigate = useNavigate();
   const [reflecting, setReflecting] = useState<string | null>(null);
-  const [synthesis, setSynthesis] = useState<Record<string, string>>({});
+  const [reflectOpenId, setReflectOpenId] = useState<string | null>(null);
+  const [reflectContent, setReflectContent] = useState("");
 
   const viewInvoices = (name: string) => {
     setFilter(name);
@@ -50,16 +51,14 @@ export default function Vendors({
 
   const runReflect = async (vendorId: string) => {
     setReflecting(vendorId);
-    setSynthesis((s) => ({ ...s, [vendorId]: "Reflecting over this vendor\u2019s memory bank…" }));
+    setReflectOpenId(vendorId);
+    setReflectContent("");
     try {
       const data = await reflectVendor(vendorId);
-      setSynthesis((s) => ({ ...s, [vendorId]: data.synthesis }));
+      setReflectContent(data.synthesis);
       toast("Memory reflection ready");
     } catch {
-      setSynthesis((s) => ({
-        ...s,
-        [vendorId]: "Reflect failed — memory service unreachable. The deterministic baseline above is unaffected.",
-      }));
+      setReflectContent("Reflect failed — memory service unreachable. The deterministic baseline above is unaffected.");
       toast("Reflect failed — memory service unreachable.", "error");
     }
     setReflecting(null);
@@ -82,7 +81,14 @@ export default function Vendors({
           return (
             <div className="card vendor-detail" key={v.id}>
               <div className="bank-top">
-                <h4>{v.name}</h4>
+                <button
+                  className="tl-link"
+                  style={{ fontSize: 17 }}
+                  onClick={() => navigate(`/vendors/${v.id}`)}
+                  title={`Open ${v.name} page`}
+                >
+                  {v.name} →
+                </button>
                 <span className="status-pill" style={{ border: "1px solid var(--line)" }}>
                   {b ? "● Baseline learned" : "No baseline"}
                 </span>
@@ -132,7 +138,10 @@ export default function Vendors({
                 </div>
               )}
               <div className="vendor-actions">
-                <button className="btn primary sm" onClick={() => viewInvoices(v.name)}>
+                <button className="btn primary sm" onClick={() => navigate(`/vendors/${v.id}`)}>
+                  Open vendor page →
+                </button>
+                <button className="btn ghost sm" onClick={() => viewInvoices(v.name)}>
                   View invoices
                 </button>
                 <button
@@ -143,9 +152,12 @@ export default function Vendors({
                   ◈ Reflect memory (Hindsight)
                 </button>
               </div>
-              {synthesis[v.id] && (
-                <div className="reflect-box">{synthesis[v.id]}</div>
-              )}
+              <ReflectDialog
+                vendorName={reflectOpenId === v.id ? v.name : null}
+                content={reflectContent}
+                loading={reflecting === v.id}
+                onClose={() => setReflectOpenId(null)}
+              />
               {v.memories.length ? (
                 <details className="mem-details">
                   <summary>Retained memories ({v.memories.length})</summary>

@@ -1,8 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FilterIcon } from "lucide-react";
-import type { AppState, Vendor } from "../types";
-import { Counter, fmt, fmtCompact, vendorName } from "../components";
+import type { AppState, Invoice, Vendor } from "../types";
+import { Counter, fmt, fmtCompact, vendorName, QuickViewDialog, copyInvoiceSummary } from "../components";
 import InvoiceGrid from "../components/InvoiceGrid";
 import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
@@ -35,12 +35,19 @@ export default function Overview({
   state,
   filterText,
   setFilter,
+  toast,
 }: {
   state: AppState;
   filterText: string;
   setFilter: (v: string) => void;
+  toast: (msg: string, type?: "success" | "error" | "warn") => void;
 }) {
   const navigate = useNavigate();
+  const [quick, setQuick] = useState<Invoice | null>(null);
+  const copySummary = async (inv: Invoice) => {
+    const ok = await copyInvoiceSummary(inv, vendorName(state, inv.vendor_id));
+    toast(ok ? "Evidence summary copied to clipboard" : "Copy failed — clipboard unavailable.", ok ? "success" : "error");
+  };
   const invs = state.invoices;
   const flagged = invs.filter((i) => ["red", "amber"].includes(i.evaluation.level));
   const high = invs.filter((i) => i.evaluation.level === "red");
@@ -303,10 +310,26 @@ export default function Overview({
                 </Button>
               </div>
             </div>
-            <InvoiceGrid state={state} rows={recentRows} onRowClick={(id) => navigate(`/invoice/${id}`)} />
+            <InvoiceGrid
+              state={state}
+              rows={recentRows}
+              onRowClick={(id) => navigate(`/invoice/${id}`)}
+              onQuickView={(inv) => setQuick(inv)}
+            />
           </FramePanel>
         </Frame>
       </div>
+
+      <QuickViewDialog
+        invoice={quick}
+        vendorLabel={quick ? vendorName(state, quick.vendor_id) : ""}
+        onClose={() => setQuick(null)}
+        onOpenFull={(id) => {
+          setQuick(null);
+          navigate(`/invoice/${id}`);
+        }}
+        onCopy={copySummary}
+      />
     </>
   );
 }

@@ -1,6 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import type { AppState } from "./types";
+import type { AppState, Invoice } from "./types";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/reui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Loader2Icon } from "lucide-react";
 
 export const fmt = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
@@ -108,31 +129,35 @@ export function ConfirmModal({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  if (!open) return null;
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-        <h3 id="confirmTitle">{title}</h3>
-        <p className="muted-sm">{body}</p>
-        <div className="modal-actions">
-          <button className="btn ghost sm" onClick={onCancel}>
-            Cancel
-          </button>
-          <button className="btn danger sm" onClick={onConfirm}>
+    <AlertDialog open={open} onOpenChange={(o) => !o && onCancel()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{body}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={onConfirm}
+            className="bg-destructive text-white hover:bg-destructive/90"
+          >
             {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
 
 export function HelpModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
   return (
-    <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal-card wide" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-        <h3 id="helpTitle">Demo guide &amp; keyboard shortcuts</h3>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Demo guide &amp; keyboard shortcuts</DialogTitle>
+          <DialogDescription>The 60-second story, plus every shortcut on this site.</DialogDescription>
+        </DialogHeader>
         <ol className="help-steps">
           <li>
             Open <b>INV-8841</b> → toggle <b>Memory OFF</b> (agent: “invoice appears valid”) → toggle <b>ON</b>: 6 evidence flags.
@@ -152,13 +177,142 @@ export function HelpModal({ open, onClose }: { open: boolean; onClose: () => voi
             <tr><td><kbd>Esc</kbd></td><td>Close dialogs</td></tr>
           </tbody>
         </table>
-        <div className="modal-actions">
-          <button className="btn primary sm" onClick={onClose}>
-            Got it
-          </button>
-        </div>
-      </div>
-    </div>
+        <DialogFooter>
+          <Button onClick={onClose}>Got it</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ReflectDialog({
+  vendorName,
+  content,
+  loading,
+  onClose,
+}: {
+  vendorName: string | null;
+  content: string;
+  loading: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog open={!!vendorName} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Memory reflection — {vendorName || ""}</DialogTitle>
+          <DialogDescription>
+            Synthesized live by Hindsight `reflect()` over this vendor&rsquo;s whole memory bank.
+          </DialogDescription>
+        </DialogHeader>
+        {loading ? (
+          <div className="flex items-center gap-3 py-8 text-sm text-muted-foreground">
+            <Loader2Icon className="size-5 animate-spin" /> Reflecting over retained memories…
+          </div>
+        ) : (
+          <div className="reflect-box" style={{ marginTop: 0 }}>
+            {content}
+          </div>
+        )}
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export async function copyInvoiceSummary(inv: Invoice, vendorLabel: string): Promise<boolean> {
+  const ev = inv.evaluation;
+  const lines = [
+    `VendorLens evidence — ${inv.invoice_number} (${vendorLabel})`,
+    `Amount ${fmt(inv.amount)} · ${inv.date} (${inv.weekday}) · Approver ${inv.approver} · Bank ${inv.bank_account} · Terms ${inv.terms || "-"}`,
+    `Verdict: ${levelLabel(ev.level)} (${ev.score}/100)`,
+    ...(ev.flags.length
+      ? ev.flags.map((f) => `- ${f.title}: ${f.evidence}`)
+      : ["- No anomalies against the learned baseline."]),
+  ];
+  try {
+    await navigator.clipboard.writeText(lines.join("\n"));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const QUICK_BADGE: Record<string, "destructive" | "warning" | "success" | "secondary"> = {
+  red: "destructive",
+  amber: "warning",
+  green: "success",
+  insufficient: "secondary",
+};
+
+export function QuickViewDialog({
+  invoice,
+  vendorLabel,
+  onClose,
+  onOpenFull,
+  onCopy,
+}: {
+  invoice: Invoice | null;
+  vendorLabel: string;
+  onClose: () => void;
+  onOpenFull: (id: number) => void;
+  onCopy: (inv: Invoice) => void;
+}) {
+  const ev = invoice?.evaluation;
+  return (
+    <Dialog open={!!invoice} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{invoice ? invoice.invoice_number : ""}</DialogTitle>
+          <DialogDescription>
+            {invoice ? `${vendorLabel} · ${fmtDate(invoice.date)} (${invoice.weekday})` : ""}
+          </DialogDescription>
+        </DialogHeader>
+        {invoice && ev && (
+          <>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-2xl font-extrabold">{fmt(invoice.amount)}</span>
+              <Badge variant={QUICK_BADGE[ev.level] || "secondary"} size="lg" radius="full">
+                {levelLabel(ev.level)} · {ev.score}/100
+              </Badge>
+              {invoice.baseline && (
+                <span className="text-sm text-muted-foreground">
+                  Usual median {fmt(invoice.baseline.median_amount)} · {invoice.baseline.count} history invoices
+                </span>
+              )}
+            </div>
+            <div className="mt-2">
+              {ev.flags.length ? (
+                ev.flags.slice(0, 4).map((f) => (
+                  <div className={`flag ${f.severity === "warning" ? "warning" : f.severity === "info" ? "info" : ""}`} key={f.code + f.title}>
+                    <b>{f.title}</b>
+                    <p>{f.evidence}</p>
+                  </div>
+                ))
+              ) : (
+                <div className="pass-box">No anomalies against the learned baseline.</div>
+              )}
+              {ev.flags.length > 4 && (
+                <p className="muted-sm">+{ev.flags.length - 4} more in the full detail.</p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => onCopy(invoice)}>
+                Copy summary
+              </Button>
+              <Button variant="outline" onClick={onClose}>
+                Close
+              </Button>
+              <Button onClick={() => onOpenFull(invoice.id)}>Open full detail →</Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 

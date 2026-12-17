@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { DownloadIcon } from "lucide-react";
-import type { AppState } from "../types";
-import { levelLabel, vendorName } from "../components";
+import type { AppState, Invoice } from "../types";
+import { levelLabel, vendorName, QuickViewDialog, copyInvoiceSummary } from "../components";
 import { downloadCSV } from "../api";
 import InvoiceGrid from "../components/InvoiceGrid";
 import { Frame, FramePanel } from "@/components/reui/frame";
@@ -24,6 +24,12 @@ export default function Inbox({
 }) {
   const navigate = useNavigate();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [quick, setQuick] = useState<Invoice | null>(null);
+
+  const copySummary = async (inv: Invoice) => {
+    const ok = await copyInvoiceSummary(inv, vendorName(state, inv.vendor_id));
+    toast(ok ? "Evidence summary copied to clipboard" : "Copy failed — clipboard unavailable.", ok ? "success" : "error");
+  };
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { all: state.invoices.length, red: 0, amber: 0, green: 0, insufficient: 0 };
@@ -107,9 +113,25 @@ export default function Inbox({
 
       <Frame>
         <FramePanel>
-          <InvoiceGrid state={state} rows={rows} onRowClick={(id) => navigate(`/invoice/${id}`)} />
+          <InvoiceGrid
+            state={state}
+            rows={rows}
+            onRowClick={(id) => navigate(`/invoice/${id}`)}
+            onQuickView={(inv) => setQuick(inv)}
+          />
         </FramePanel>
       </Frame>
+
+      <QuickViewDialog
+        invoice={quick}
+        vendorLabel={quick ? vendorName(state, quick.vendor_id) : ""}
+        onClose={() => setQuick(null)}
+        onOpenFull={(id) => {
+          setQuick(null);
+          navigate(`/invoice/${id}`);
+        }}
+        onCopy={copySummary}
+      />
     </>
   );
 }
