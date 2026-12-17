@@ -73,13 +73,13 @@ return {
 }
 ```
 
-![Invoice detail: six evidence flags and risk score](https://raw.githubusercontent.com/Bhanu0777/vendorlens/main/docs/submission/screenshots/invoice-detail.jpg)
+![Invoice detail: six evidence flags and risk score](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/by9g0d4eqajwgglx8sk2.png)
 
 The payoff of retained outcomes is visible in the second half of the demo. Confirm the first invoice as fraud — the reviewer called the vendor on a known number and learned their email was hacked — and a *different* vendor's invoice, a routine ₹3,20,000 AMC bill with a new bank account, escalates from amber to HIGH RISK. Nothing about that second invoice changed. What changed is the shared memory. This is the behaviour I wanted from [agent memory](https://vectorize.io/what-is-agent-memory): lessons that compound silently until the moment they matter.
 
-![Fraud Patterns page: stepper, shared bank, disposition timeline](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/8j7kvp660rqzt99zui8e.png)
+![Fraud Patterns page: stepper, shared bank, disposition timeline](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/rl0mnyg3t2w3wbwasbcd.png)
 
-## Three lessons I'd actually reuse
+## Four lessons I'd actually reuse
 
 **1. Compute evidence; let the model explain it.** The fastest way to make a finance team distrust an agent is a hallucinated reason to hold a payment. Exact counts ("0/220", "192/220") are boring and trustworthy. The LLM still earns its place — it turns those counts plus recalled context into a briefing a busy approver reads in ten seconds — but it never owns a number.
 
