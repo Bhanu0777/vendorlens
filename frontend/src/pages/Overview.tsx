@@ -74,7 +74,9 @@ export default function Overview({
       const clearAmt = mine
         .filter((i) => !["red", "amber"].includes(i.evaluation.level))
         .reduce((s, i) => s + i.amount, 0);
-      return { name: v.name.split(" ")[0], flaggedAmt, clearAmt, total: flaggedAmt + clearAmt };
+      // Use first word of vendor name, max 8 chars, for the bar label
+      const shortName = v.name.split(" ")[0].slice(0, 9);
+      return { name: shortName, flaggedAmt, clearAmt, total: flaggedAmt + clearAmt };
     })
     .filter((d) => d.total > 0);
   const maxTotal = Math.max(...perVendor.map((d) => d.total), 1);
@@ -194,8 +196,7 @@ export default function Overview({
               <Counter value={memories} formatter={(n) => String(n)} />
             </div>
             <div className="mini-sub">across {state.vendors.length} vendor banks</div>
-          </div>
-        </div>
+          </div>        </div>
 
         <div className="card chart-card">
           <div className="card-head-row">

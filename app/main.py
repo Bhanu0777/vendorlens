@@ -104,10 +104,33 @@ def _shared_fraud_active():
         conn.close()
 
 
+def _shared_recalled_texts():
+    """Recall from the fraud-patterns-shared bank (Hindsight-driven escalation).
+
+    Returns the recalled texts so the engine can surface exact memory excerpts
+    in the evidence panel rather than a generic boolean.
+    Falls back to [] when memory is local — in that case shared_fraud_active
+    (SQLite boolean) still drives escalation as a backup.
+    """
+    try:
+        return mem.recall(
+            "fraud-patterns-shared",
+            "confirmed fraud bank account change pattern",
+            limit=5,
+        )
+    except Exception:
+        return []
+
+
 def _enrich_invoice(inv):
     hist = _rows("SELECT * FROM history_invoices WHERE vendor_id=? ORDER BY date", (inv["vendor_id"],))
     baseline = compute_baseline(hist)
-    evaluation = evaluate_invoice(inv, baseline, hist, shared_fraud_active=_shared_fraud_active())
+    shared_recalled = _shared_recalled_texts()
+    evaluation = evaluate_invoice(
+        inv, baseline, hist,
+        shared_fraud_active=_shared_fraud_active(),
+        shared_recalled=shared_recalled,
+    )
     return {**inv, "evaluation": evaluation, "baseline": _baseline_public(baseline)}
 
 
@@ -142,9 +165,23 @@ def health():
 @app.get("/api/state")
 def state():
     vendors = [_vendor_payload(v) for v in _rows("SELECT * FROM vendors")]
-    invoices = [_enrich_invoice(i) for i in _rows("SELECT * FROM inbox_invoices ORDER BY date DESC")]
+    # Compute shared state once — not once per invoice.
+    shared_active = _shared_fraud_active()
+    shared_recalled = _shared_recalled_texts()
+    # Enrich invoices with the pre-fetched shared context.
+    raw_invoices = _rows("SELECT * FROM inbox_invoices ORDER BY date DESC")
+    invoices = []
+    for inv in raw_invoices:
+        hist = _rows("SELECT * FROM history_invoices WHERE vendor_id=? ORDER BY date", (inv["vendor_id"],))
+        baseline = compute_baseline(hist)
+        evaluation = evaluate_invoice(
+            inv, baseline, hist,
+            shared_fraud_active=shared_active,
+            shared_recalled=shared_recalled,
+        )
+        invoices.append({**inv, "evaluation": evaluation, "baseline": _baseline_public(baseline)})
     return {"vendors": vendors, "invoices": invoices, "memory_mode": mem.mode,
-            "shared_fraud_active": _shared_fraud_active()}
+            "shared_fraud_active": shared_active}
 
 
 @app.get("/api/vendors")

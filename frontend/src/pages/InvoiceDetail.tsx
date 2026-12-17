@@ -193,12 +193,20 @@ export default function InvoiceDetail({
                 learned pattern ({b ? b.count : 0} past invoices).
               </div>
             ) : (
-              ev.flags.map((f) => (
-                <div className={`flag ${f.severity === "warning" ? "warning" : f.severity === "info" ? "info" : ""}`} key={f.code + f.title}>
-                  <b>{f.title}</b>
-                  <p>{f.evidence}</p>
-                </div>
-              ))
+              <>
+                <p className="muted-sm" style={{ marginBottom: 8 }}>
+                  {ev.flags.length} flag{ev.flags.length === 1 ? "" : "s"} against {vendorName(state, inv.vendor_id)}&rsquo;s learned pattern
+                </p>
+                {ev.flags.map((f) => (
+                  <div
+                    className={`flag ${f.severity === "warning" ? "warning" : f.severity === "info" ? "info" : ""}`}
+                    key={f.code + f.title}
+                  >
+                    <b>{f.title}</b>
+                    <p>{f.evidence}</p>
+                  </div>
+                ))}
+              </>
             )}
 
             <div className="baseline-box">

@@ -36,6 +36,14 @@ const DISPOSITION_VARIANT: Record<string, BadgeVariant> = {
   needs_verification: "warning-light",
 };
 
+// Critical-flag codes that deserve their own inline chip on the grid row
+const CRITICAL_CHIPS: Record<string, string> = {
+  duplicate_invoice_number: "DUPLICATE",
+  bank_change: "NEW BANK",
+  shared_fraud_pattern: "FRAUD PATTERN",
+  weekday_never: "ODD DAY",
+};
+
 export function StatusBadge({ level }: { level: string }) {
   return (
     <Badge variant={STATUS_VARIANT[level] || "secondary"} size="sm" radius="full">
@@ -115,13 +123,22 @@ export default function InvoiceGrid({
         id: "score",
         accessorFn: (row) => row.evaluation.score,
         header: ({ column }) => <DataGridColumnHeader title="Status" column={column} />,
-        cell: ({ row }) => (
-          <div className="flex items-center gap-1.5">
-            <StatusBadge level={row.original.evaluation.level} />
-            {row.original.disposition && <DispositionBadge disposition={row.original.disposition} />}
-          </div>
-        ),
-        size: 190,
+        cell: ({ row }) => {
+          const criticalChip = row.original.evaluation.flags
+            .find((f) => CRITICAL_CHIPS[f.code]);
+          return (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge level={row.original.evaluation.level} />
+              {criticalChip && (
+                <Badge variant="destructive-light" size="xs" radius="full">
+                  {CRITICAL_CHIPS[criticalChip.code]}
+                </Badge>
+              )}
+              {row.original.disposition && <DispositionBadge disposition={row.original.disposition} />}
+            </div>
+          );
+        },
+        size: 220,
         enableSorting: true,
         enableHiding: false,
       },

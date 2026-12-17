@@ -146,6 +146,29 @@ def _gen_royal(rng, today):
             "approver": "Divya Shah" if rng.random() < 0.85 else "Karan Shah",
             "bank_account": "Axis ****3308", "terms": "Net 15", "note": "",
         })
+    # Deterministic anchor: RC-7265 is paid 18 days ago so the inbox duplicate
+    # fires. Use a date guaranteed to be a weekday.
+    anchor_dup = today - timedelta(days=18)
+    while anchor_dup.weekday() == 6:
+        anchor_dup -= timedelta(days=1)
+    # Replace or append RC-7265 as a known paid entry.
+    replaced = False
+    for r in rows:
+        if r["invoice_number"] == "RC-7265":
+            r.update({
+                "date": anchor_dup.isoformat(), "weekday": _weekday_name(anchor_dup),
+                "amount": 91000, "approver": "Divya Shah", "note": "Paid — catering event",
+            })
+            replaced = True
+            break
+    if not replaced:
+        rows.append({
+            "vendor_id": "royal_caterers", "invoice_number": "RC-7265",
+            "date": anchor_dup.isoformat(), "weekday": _weekday_name(anchor_dup),
+            "amount": 91000, "approver": "Divya Shah",
+            "bank_account": "Axis ****3308", "terms": "Net 15",
+            "note": "Paid — catering event",
+        })
     return rows
 
 
@@ -190,6 +213,13 @@ def _inbox(today):
             "amount": 45000, "approver": "Meera Nair",
             "bank_account": "Kotak ****5520", "terms": "Advance",
             "submitted_note": "First invoice from new printing vendor.",
+        },
+        {
+            "vendor_id": "royal_caterers", "invoice_number": "RC-7265",
+            "date": saturday.isoformat(), "weekday": _weekday_name(saturday),
+            "amount": 91000, "approver": "Divya Shah",
+            "bank_account": "Axis ****3308", "terms": "Net 15",
+            "submitted_note": "Duplicate resubmission — RC-7265 was already paid in history. Flagged for double-payment review.",
         },
     ]
 

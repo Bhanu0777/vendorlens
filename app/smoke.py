@@ -40,6 +40,10 @@ def main():
     assert by_number["CD-3120"]["level"] == "amber", "bank-change only must be amber before shared pattern"
     assert by_number["NP-001"]["level"] == "insufficient", "cold-start vendor must be insufficient"
     assert by_number["RC-7280"]["level"] == "green", "Saturday event vendor must pass"
+    # Duplicate-payment flag: RC-7265 is in both history and inbox.
+    assert "duplicate_invoice_number" in {f["code"] for f in by_number["RC-7265"]["flags"]}, \
+        "duplicate invoice number must flag RC-7265"
+    assert by_number["RC-7265"]["level"] in ("red", "amber"), "duplicate must be at least amber"
     # Shared-memory escalation: once a bank-change fraud is confirmed on one
     # vendor, the same pattern on another vendor must escalate amber -> red.
     cd = next(i for i in inbox if i["invoice_number"] == "CD-3120")
