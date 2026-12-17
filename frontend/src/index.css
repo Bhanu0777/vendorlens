@@ -692,6 +692,35 @@ th.sortable:hover { color: var(--ink); }
 .icon-btn.spinning svg { animation: spin .7s linear infinite; }
 @media print { .scroll-top, .user-menu, #palette, #helpModal, .api-banner { display: none !important; } }
 
+/* ---------- Header grid: never clipped, single row on wide screens ---------- */
+.topbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "brand nav actions";
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.topbar .brand { grid-area: brand; }
+.pillnav { grid-area: nav; justify-self: center; min-width: 0; max-width: 100%; }
+.top-actions { grid-area: actions; margin-left: 0; }
+.brand-logo { height: 48px; }
+.ov-grid { align-items: start; }
+.mini-stats { align-content: start; }
+@media (max-width: 1500px) {
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "brand actions" "nav nav";
+  }
+  .pillnav { justify-self: start; width: 100%; }
+  .pill { padding: 8px 15px; font-size: 13.5px; }
+}
+@media (max-width: 1020px) {
+  .topbar { grid-template-areas: "brand actions" "nav nav"; flex-wrap: nowrap; }
+  .top-actions { flex-wrap: wrap; justify-content: flex-end; }
+}
+
 /* ---------- Full-screen header fit (single row, nothing clipped) ---------- */
 .topbar { flex-wrap: nowrap; }
 .topbar .brand { flex: none; }
