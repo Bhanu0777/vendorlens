@@ -3,18 +3,22 @@
 Run:  py -m uvicorn app.main:app --port 8010
 Then open http://localhost:8010
 """
+import csv
+import io
 import os
+import re
 import sqlite3
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from .baseline import compute_baseline
+from .baseline import WEEKDAYS, compute_baseline
 from .engine import evaluate_invoice
 from .memory import get_memory
 from .seed import DB_PATH, seed_database, seed_memory
@@ -324,6 +328,149 @@ def clear_disposition(invoice_id: int):
         f"previous decision '{previous}' was undone by the reviewer and the invoice returned to pending.",
     )
     return {"ok": True, "memory_mode": mem.mode}
+
+
+# ---------------------------------------------------------------- CSV import
+# Real-data path: upload your own invoice history (CSV) and every baseline /
+# flag / statistic is computed from YOUR rows. Nothing is hard-coded.
+_IMPORT_DATE_FORMATS = ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y", "%m/%d/%Y")
+
+
+def _parse_import_date(raw: str):
+    raw = (raw or "").strip()
+    for fmt in _IMPORT_DATE_FORMATS:
+        try:
+            return datetime.strptime(raw, fmt).date()
+        except ValueError:
+            continue
+    raise ValueError(f"unrecognised date {raw!r} (use YYYY-MM-DD)")
+
+
+def _slug(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", (name or "").lower()).strip("_")
+    return slug or "vendor"
+
+
+@app.get("/api/import/template")
+def import_template():
+    """Downloadable CSV template with the exact columns the importer expects."""
+    lines = [
+        "vendor,invoice_number,date,amount,approver,bank_account,terms,category",
+        "Example Traders,EX-1001,2026-01-05,45000,Meera Nair,HDFC ****4821,Net 30,Office supplies",
+        "Example Traders,EX-1002,2026-02-05,47500,Meera Nair,HDFC ****4821,Net 30,Office supplies",
+    ]
+    return PlainTextResponse(
+        "\n".join(lines) + "\n",
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="vendorlens-template.csv"'},
+    )
+
+
+@app.post("/api/import/invoices")
+async def import_invoices(file: UploadFile = File(...)):
+    """Import real invoice history from CSV.
+
+    Required columns: vendor, invoice_number, date, amount.
+    Optional: approver, bank_account, terms, category.
+    Semantics: for every vendor in the file, existing history + inbox rows
+    for that vendor are REPLACED by the uploaded rows (demo Reset restores
+    the sample dataset). Baselines/flags are then computed from these rows.
+    Returns a per-row error report; valid rows are still imported.
+    """
+    try:
+        raw = (await file.read()).decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(422, "File is not valid UTF-8 CSV text")
+    reader = csv.DictReader(io.StringIO(raw))
+    if not reader.fieldnames:
+        raise HTTPException(422, "CSV has no header row")
+    headers = {(h or "").strip().lower(): h for h in reader.fieldnames if h}
+
+    def col(row, *names, default=""):
+        for n in names:
+            key = headers.get(n)
+            if key is not None and row.get(key) not in (None, ""):
+                return str(row[key]).strip()
+        return default
+
+    parsed, errors = [], []
+    for idx, row in enumerate(reader, start=2):  # header is row 1
+        vendor_name = col(row, "vendor", "vendor_id", "vendor_name")
+        invoice_number = col(row, "invoice_number", "invoice", "number")
+        amount_raw = col(row, "amount", "value", "total")
+        date_raw = col(row, "date", "invoice_date")
+        if not vendor_name and not invoice_number and not amount_raw and not date_raw:
+            continue  # blank line
+        try:
+            if not vendor_name:
+                raise ValueError("missing vendor")
+            if not invoice_number:
+                raise ValueError("missing invoice_number")
+            if not amount_raw:
+                raise ValueError("missing amount")
+            amount = int(round(float(amount_raw.replace(",", "").replace("₹", "").strip())))
+            d = _parse_import_date(date_raw)
+        except Exception as e:  # per-row report, don't abort the whole file
+            errors.append({"row": idx, "error": str(e)})
+            continue
+        parsed.append({
+            "vendor_name": vendor_name,
+            "vendor_id": _slug(vendor_name),
+            "invoice_number": invoice_number,
+            "date": d.isoformat(),
+            "weekday": WEEKDAYS[d.weekday()],
+            "amount": amount,
+            "approver": col(row, "approver", default="Approver (imported)"),
+            "bank_account": col(row, "bank_account", "bank", default="Unknown"),
+            "terms": col(row, "terms", default="Net 30"),
+            "category": col(row, "category", default="Imported"),
+        })
+    if not parsed:
+        raise HTTPException(422, {"message": "No valid rows found", "errors": errors})
+
+    conn = _conn()
+    try:
+        vendors_seen = {}
+        for r in parsed:
+            vendors_seen.setdefault(r["vendor_id"], r["vendor_name"])
+        for vid, vname in vendors_seen.items():
+            cat = next(r["category"] for r in parsed if r["vendor_id"] == vid)
+            terms = next(r["terms"] for r in parsed if r["vendor_id"] == vid)
+            conn.execute(
+                "INSERT INTO vendors (id,bank_id,name,category,terms,gstin) VALUES (?,?,?,?,?,?) "
+                "ON CONFLICT(id) DO UPDATE SET name=excluded.name, category=excluded.category",
+                (vid, f"vendor-{vid}", vname, cat, terms, ""),
+            )
+            conn.execute("DELETE FROM history_invoices WHERE vendor_id=?", (vid,))
+            conn.execute("DELETE FROM inbox_invoices WHERE vendor_id=?", (vid,))
+        conn.executemany(
+            "INSERT INTO history_invoices (vendor_id,invoice_number,date,weekday,amount,approver,bank_account,terms,note) "
+            "VALUES (?,?,?,?,?,?,?,?,?)",
+            [
+                (r["vendor_id"], r["invoice_number"], r["date"], r["weekday"], r["amount"],
+                 r["approver"], r["bank_account"], r["terms"], "Imported via CSV")
+                for r in parsed
+            ],
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    # Retain a factual profile summary per imported vendor (best-effort).
+    summary = {}
+    for vid, vname in vendors_seen.items():
+        hist = _rows("SELECT * FROM history_invoices WHERE vendor_id=? ORDER BY date", (vid,))
+        summary[vname] = len(hist)
+        baseline = compute_baseline(hist)
+        if baseline:
+            mem.retain(
+                f"vendor-{vid}",
+                f"Imported history for {vname}: {baseline['count']} invoices, "
+                f"median ₹{baseline['median_amount']:,}, usual bank {baseline['modal_bank']}, "
+                f"usual approver {baseline['modal_approver']}, terms {baseline['modal_terms']}. "
+                f"Source: real CSV upload (replace semantics).",
+            )
+    return {"ok": True, "imported": len(parsed), "vendors": summary, "errors": errors, "memory_mode": mem.mode}
 
 
 @app.get("/api/memory/shared")

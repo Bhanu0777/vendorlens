@@ -98,7 +98,7 @@ export default function Overview({
       <div className="ov-grid">
         <div className="card balance-card">
           <div className="card-label">
-            Payments at Risk <span className="inr-chip">₹ INR ▾</span>
+            Payments at Risk <span className="inr-chip">₹ INR</span>
           </div>
           <div className="big-num">
             <Counter value={atRiskAmt} formatter={fmt} />

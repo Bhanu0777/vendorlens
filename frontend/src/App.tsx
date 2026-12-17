@@ -29,6 +29,7 @@ import InvoiceDetail from "./pages/InvoiceDetail";
 import Vendors from "./pages/Vendors";
 import VendorDetail from "./pages/VendorDetail";
 import MemoryBanks from "./pages/MemoryBanks";
+import ImportData from "./pages/ImportData";
 import FraudPatterns from "./pages/FraudPatterns";
 
 const PAGE_DEFS = [
@@ -37,6 +38,7 @@ const PAGE_DEFS = [
   { path: "/invoice", label: "Invoice Detail", sub: "Evidence, ask the agent, dispositions" },
   { path: "/vendors", label: "Vendors & Memory", sub: "Per-vendor baselines and memories" },
   { path: "/banks", label: "Memory Banks", sub: "Every Hindsight bank at a glance" },
+  { path: "/import", label: "Import Real Data", sub: "Upload invoice history CSV — baselines computed from your rows" },
   { path: "/memory", label: "Fraud Patterns", sub: "Shared cross-vendor learning" },
 ];
 
@@ -436,6 +438,7 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
                   element={<VendorDetail state={state} setFilter={setFilterText} toast={toast} />}
                 />
                 <Route path="/banks" element={<MemoryBanks state={state} shared={shared} />} />
+                <Route path="/import" element={<ImportData reload={reload} toast={toast} />} />
                 <Route path="/memory" element={<FraudPatterns state={state} shared={shared} />} />
                 <Route
                   path="*"

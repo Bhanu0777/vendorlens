@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { DownloadIcon } from "lucide-react";
+import { DownloadIcon, UploadIcon } from "lucide-react";
 import type { AppState, Invoice } from "../types";
 import { levelLabel, vendorName, QuickViewDialog, copyInvoiceSummary } from "../components";
 import { downloadCSV } from "../api";
@@ -96,6 +96,9 @@ export default function Inbox({
         />
         <Button variant="outline" size="sm" onClick={exportCsv} title="Download the filtered inbox as CSV">
           <DownloadIcon /> CSV
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => navigate("/import")} title="Import real invoice history (CSV)">
+          <UploadIcon /> Import CSV
         </Button>
       </div>
 
