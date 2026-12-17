@@ -9,6 +9,31 @@ for that vendor* — amount band, billing weekday, approver, bank account, terms
 learned from 12 months of history, plus unstructured vendor context and past
 exception outcomes stored in Hindsight memory banks.
 
+## Hindsight memory — how it works here
+
+VendorLens uses **Hindsight** (Vectorize) as its persistent memory layer:
+
+- **One bank per vendor** (`vendor-shree-ganesh`, `vendor-clouddesk`, …) holding
+  the vendor profile, genuine-exception context, and every disposition.
+- **One shared bank** (`fraud-patterns-shared`) holding cross-vendor patterns
+  learned from confirmed frauds (e.g. “bank-account change + urgency = fraud”).
+- **Retain** — vendor profiles at seed time; every review disposition
+  (fraud / genuine exception / needs verification) with the human note and
+  the flags shown at review; pattern summaries on confirmed bank-change fraud.
+- **Recall** — the Ask-the-agent flow recalls the vendor bank (and the shared
+  bank for bank-change invoices) before answering; recalled facts are shown
+  and injected into the LLM prompt.
+- **Reflect** — `GET /api/vendors/{id}/profile` (Vendors page button)
+  synthesizes a vendor summary from the whole bank.
+- **Visible learning:** confirm INV-8841 as fraud → the shared pattern is
+  retained → CD-3120 (a different vendor) escalates amber → HIGH RISK.
+  Toggle **Memory OFF** in the top bar to see the stateless before/after.
+
+Deterministic baselines (medians, weekday counts, risk scores) are computed
+in backend code — never by an LLM — so evidence like “Sunday billing: 0/220”
+is exact. Hindsight stores the unstructured context statistics can't express.
+Full details: [`docs/HOW_HINDSIGHT_IS_USED.md`](docs/HOW_HINDSIGHT_IS_USED.md).
+
 ## Run it
 
 ```powershell
