@@ -501,6 +501,14 @@ if (FRONTEND_DIST / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="frontend-assets")
 
 
+@app.get("/logo.png")
+def logo_png():
+    logo_file = FRONTEND_DIST / "logo.png"
+    if logo_file.exists():
+        return FileResponse(logo_file, media_type="image/png")
+    raise HTTPException(404, "logo not built")
+
+
 @app.get("/")
 def index():
     dist_index = FRONTEND_DIST / "index.html"

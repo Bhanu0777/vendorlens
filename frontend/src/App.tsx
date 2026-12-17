@@ -31,7 +31,6 @@ import VendorDetail from "./pages/VendorDetail";
 import MemoryBanks from "./pages/MemoryBanks";
 import ImportData from "./pages/ImportData";
 import FraudPatterns from "./pages/FraudPatterns";
-import Logo from "./components/Logo";
 
 const PAGE_DEFS = [
   { path: "/", label: "Overview", sub: "Dashboard home — risk at a glance" },
@@ -240,7 +239,7 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
       {/* ================= Header ================= */}
       <header className="topbar">
         <button className="brand" onClick={() => navigate("/")} title="VendorLens home" aria-label="VendorLens home">
-          <Logo className="brand-logo" />
+          <img src="/logo.png" alt="VendorLens" className="brand-logo" />
         </button>
 
         <nav className="pillnav" aria-label="Pages">

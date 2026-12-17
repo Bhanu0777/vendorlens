@@ -1,4 +1,4 @@
-<p align="center"><img src="frontend/public/logo.svg" alt="VendorLens" width="360"></p>
+<p align="center"><img src="frontend/public/logo.png" alt="VendorLens" width="360"></p>
 
 # VendorLens — Invoice Memory Agent
 
