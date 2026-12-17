@@ -505,6 +505,7 @@ details.mem-details summary { cursor: pointer; font-weight: 700; font-size: 13px
 }
 .brand { background: none; border: 0; display: flex; align-items: center; gap: 10px; padding: 0; }
 .brand-name { font-weight: 800; font-size: 17px; }
+.brand-logo { height: 44px; width: auto; display: block; }
 .pillnav {
   display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line);
   border-radius: 999px; padding: 5px; flex-wrap: wrap;

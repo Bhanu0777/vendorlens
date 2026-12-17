@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 220" role="img" aria-labelledby="title">
+  <title id="title">VendorLens</title>
+  <defs>
+    <linearGradient id="vlgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff8a3d"/>
+      <stop offset="0.45" stop-color="#f2631f"/>
+      <stop offset="1" stop-color="#d63f06"/>
+    </linearGradient>
+  </defs>
+  <!-- top swoosh -->
+  <path fill="url(#vlgrad)" d="M335 80 C430 8 562 4 614 58 C634 79 641 105 632 130 C628 142 620 151 611 153 C624 120 613 87 573 64 C502 24 406 44 335 80 Z"/>
+  <!-- bottom swoosh -->
+  <path fill="url(#vlgrad)" d="M152 148 C238 206 364 206 450 160 C460 154 467 148 470 141 C434 181 302 207 216 189 C176 181 149 168 152 148 Z"/>
+  <!-- corner brackets -->
+  <path d="M30 148 L30 180 Q30 192 42 192 L80 192" fill="none" stroke="url(#vlgrad)" stroke-width="13" stroke-linecap="round"/>
+  <path d="M632 36 L664 36 Q676 36 676 48 L676 80" fill="none" stroke="url(#vlgrad)" stroke-width="13" stroke-linecap="round"/>
+  <!-- wordmark: the "o" in Vendor is replaced by the magnifier below -->
+  <text x="76" y="144" font-size="96" font-weight="900" letter-spacing="-2" textLength="532" lengthAdjust="spacingAndGlyphs"
+        font-family="'Arial Black','Archivo Black','Segoe UI',sans-serif" fill="url(#vlgrad)">Vend<tspan fill="transparent">o</tspan>rLens</text>
+  <!-- magnifier over the "o" -->
+  <line x1="346" y1="124" x2="378" y2="156" stroke="url(#vlgrad)" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="322" cy="102" r="35" fill="none" stroke="url(#vlgrad)" stroke-width="13"/>
+  <ellipse cx="312" cy="95" rx="10" ry="7" fill="#14161a" transform="rotate(-24 312 95)"/>
+</svg>

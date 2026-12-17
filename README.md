@@ -1,3 +1,5 @@
+<p align="center"><img src="frontend/public/logo.svg" alt="VendorLens" width="360"></p>
+
 # VendorLens — Invoice Memory Agent
 
 **Remembers every vendor's normal behaviour. Flags the invoice that breaks it.**
