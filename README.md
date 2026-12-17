@@ -4,8 +4,8 @@
 
 **Remembers every vendor's normal behaviour. Flags the invoice that breaks it.**
 
-VendorLens is an Accounts Payable agent built for HackWithHyderabad 4.0 using
-**Hindsight** (Vectorize) as its persistent memory layer. A normal ERP/OCR tool
+VendorLens is an Accounts Payable agent using **Hindsight** (Vectorize)
+as its persistent memory layer. A normal ERP/OCR tool
 checks whether an invoice is *valid*. VendorLens checks whether it is *normal
 for that vendor* — amount band, billing weekday, approver, bank account, terms —
 learned from 12 months of history, plus unstructured vendor context and past
