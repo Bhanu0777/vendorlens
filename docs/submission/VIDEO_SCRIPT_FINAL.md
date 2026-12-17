@@ -1,5 +1,7 @@
 # Video recording script — 2–5 min, YouTube public (1080p)
 
+> **Full word-by-word script (use this one for recording):** [`FULL_VIDEO_SCRIPT.md`](FULL_VIDEO_SCRIPT.md) — section-wise timestamps, exact clicks, and exact narration lines.
+
 ## Recording setup (do once, ~3 min)
 1. Server running: `py -m uvicorn app.main:app --port 8010` → open http://localhost:8010
 2. Click the **reset icon (top bar, ↺)** → confirm. Badge must read **Hindsight ● live**.
