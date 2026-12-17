@@ -7,6 +7,9 @@ import InvoiceGrid from "../components/InvoiceGrid";
 import { Frame, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
+import { IconTile } from "@/components/reui/icon-tile";
+import { BrainIcon, CheckIcon, EyeIcon, LandmarkIcon, TriangleAlertIcon } from "lucide-react";
 
 function greeting() {
   const h = new Date().getHours();
@@ -128,7 +131,9 @@ export default function Overview({
           <div className="card mini orange">
             <div className="mini-head">
               <span>High Risk</span>
-              <span className="mini-icon">▲</span>
+              <IconTile variant="soft" size="sm" radius="full" className="text-white" aria-hidden="true">
+                <TriangleAlertIcon />
+              </IconTile>
             </div>
             <div className="mini-num">
               <Counter value={high.length} formatter={(n) => String(n)} />
@@ -146,7 +151,9 @@ export default function Overview({
           <div className="card mini">
             <div className="mini-head">
               <span>Needs Verify</span>
-              <span className="mini-icon">◎</span>
+              <IconTile variant="soft" size="sm" radius="full" className="text-warning" aria-hidden="true">
+                <EyeIcon />
+              </IconTile>
             </div>
             <div className="mini-num">
               <Counter value={verify.length} formatter={(n) => String(n)} />
@@ -158,7 +165,9 @@ export default function Overview({
           <div className="card mini">
             <div className="mini-head">
               <span>Passed Clear</span>
-              <span className="mini-icon">✓</span>
+              <IconTile variant="soft" size="sm" radius="full" className="text-success" aria-hidden="true">
+                <CheckIcon />
+              </IconTile>
             </div>
             <div className="mini-num">
               <Counter value={pass.length} formatter={(n) => String(n)} />
@@ -170,7 +179,9 @@ export default function Overview({
           <div className="card mini">
             <div className="mini-head">
               <span>Memories Retained</span>
-              <span className="mini-icon">◈</span>
+              <IconTile variant="soft" size="sm" radius="full" className="text-info" aria-hidden="true">
+                <BrainIcon />
+              </IconTile>
             </div>
             <div className="mini-num">
               <Counter value={memories} formatter={(n) => String(n)} />
@@ -232,9 +243,10 @@ export default function Overview({
         <div className="left-col">
           <div className="card">
             <h3>Memory Coverage</h3>
-            <div className="progress">
-              <div className="progress-fill" style={{ width: `${pct}%` }} />
-            </div>
+            <Progress
+              value={pct}
+              className="mt-4 [&_[data-slot=progress-track]]:h-3 [&_[data-slot=progress-indicator]]:bg-[linear-gradient(90deg,var(--orange),var(--orange2))]"
+            />
             <div className="progress-meta">
               <span>
                 {learned} of {state.vendors.length} vendors learned · {historyTotal} history invoices
@@ -261,8 +273,11 @@ export default function Overview({
 
           <div className="card">
             <div className="card-head-row">
-              <h3>
-                <span className="mini-icon inline">▣</span> Vendor Banks
+              <h3 className="flex items-center gap-2">
+                <IconTile variant="outline" size="sm" aria-hidden="true">
+                  <LandmarkIcon />
+                </IconTile>
+                Vendor Banks
               </h3>
               <button className="btn ghost sm" onClick={() => navigate("/vendors")}>
                 View all →
