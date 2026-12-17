@@ -70,13 +70,15 @@ Submission pack: `docs/SUBMISSION_CHECKLIST.md` (requirements mapping),
   frontend from `frontend/dist/` (legacy vanilla UI in `app/static/` remains as
   an automatic fallback if the build is missing). Groq (`openai/gpt-oss-120b`)
   used for explanations when `GROQ_API_KEY` is set, with template fallback.
-- `frontend/` — **React 19 + TypeScript + Vite + React Router + Tailwind CSS**,
-  full-screen multi-page app: Overview, AP Inbox (search/filter/sort/CSV export),
+- `frontend/` — **React 19 + TypeScript + Vite + React Router + Tailwind CSS**
+  with **ReUI components** (DataGrid, Frame, Badge, Alert — installed via the
+  ReUI MCP/shadcn registry) plus shadcn Button/Input/Skeleton/Sonner.
+  Full-screen multi-page app: Overview, AP Inbox (search/filter/sort/CSV export),
   Invoice Detail (evidence, ask-agent, disposition + Undo, retained memories),
   Vendors & Memory (billing-rhythm charts, Hindsight reflect), Fraud Patterns
-  (shared bank + disposition timeline). Extras: dark mode, toasts, confirm
-  modal, Ctrl+K command palette, skeleton loading, error banner with retry,
-  persisted theme/memory/route, scroll-to-top.
+  (shared bank + disposition timeline). Extras: dark mode, Sonner toasts,
+  confirm modal, Ctrl+K command palette, skeleton loading, error banner with
+  retry, persisted theme/memory/route, scroll-to-top.
 
 ## Tests
 

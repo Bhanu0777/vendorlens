@@ -27,7 +27,9 @@ Example retained event:
 > Disposition for INV-8841 (Shree Ganesh Packaging, ₹485,000, 2026-12-13):
 > fraud_confirmed. Note: Vendor confirmed by phone on known number: email
 > hacked, bank never changed. Flags at review: Amount is 5.7x median; Vendor
-> has never billed on a Sun; Bank account never seen; Approver first time.
+> has never billed on a Sun; Bank account never seen; Approver first time;
+> Invoice number closely resembles a recent paid invoice; Payment terms
+> changed (Net 30 → Advance).
 
 ## Recall — where memory is read back
 

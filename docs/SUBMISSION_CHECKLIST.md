@@ -16,16 +16,17 @@ Mapped to the **HackWithHyderabad 4.0** problem statement
 
 ## 2. Required technology
 
-- [ ] **Hindsight** — create a Hindsight Cloud account
-      (https://ui.hindsight.vectorize.io), register first, **then** add
-      promo code `MEMHACK1218` in Billing for $50 credits (per the brief).
-      Copy the API key into `.env` (from `.env.example`).
-      Confirm the dashboard badge shows `memory: Hindsight ●`.
+- [x] **Hindsight** — Hindsight Cloud account created, promo
+      `MEMHACK1218` applied in Billing, API key in `.env` (gitignored).
+      Verified live: `/api/health` → `memory_mode: hindsight`, retain/recall
+      probe passed against the cloud (API 1.3.0), dashboard badge shows
+      “Hindsight ● live”.
 - [ ] **Band AI desktop** — download and install https://www.band.ai
       (required for all teams) and use it during the build/demo as directed
       by organisers. *(Cannot be installed on your behalf — do this step.)*
-- [ ] **LLM (optional but recommended)** — Groq key in `.env`
-      (`openai/gpt-oss-120b` default). Without it, explanations use
+- [x] **LLM (optional but recommended)** — Groq key in `.env`
+      (`openai/gpt-oss-120b`), verified live (model listed, Ask answers
+      generated from recalled memory). Without it, explanations use
       deterministic templates; evidence flags are unaffected.
 
 ## 3. Submission deliverables (from the brief)

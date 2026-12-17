@@ -4,6 +4,7 @@ Run:  py -m app.seed
 Creates data/vendorlens.db and retains vendor profile memories.
 All companies/people are fictional demo data.
 """
+import os
 import random
 import sqlite3
 from datetime import date, timedelta
@@ -207,7 +208,22 @@ def seed_database():
     return {"history": len(history), "inbox": len(inbox)}
 
 
+def _load_dotenv():
+    """Same .env loading as app.main, so `py -m app.seed` seeds the real
+    Hindsight cloud (not just the local mirror) when keys are configured."""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, val = line.partition("=")
+        os.environ.setdefault(key.strip(), val.strip())
+
+
 def seed_memory():
+    _load_dotenv()
     from .memory import get_memory
     mem = get_memory()
     mem.retain("vendor-shree-ganesh",
@@ -229,3 +245,11 @@ if __name__ == "__main__":
     counts = seed_database()
     mode = seed_memory()
     print(f"Seeded DB: {counts['history']} history invoices, {counts['inbox']} inbox invoices. Memory mode: {mode}")
+    # Close the Hindsight client session cleanly on CLI exit
+    try:
+        from .memory import get_memory
+        client = get_memory()._client
+        if client is not None:
+            client.close()
+    except Exception:
+        pass

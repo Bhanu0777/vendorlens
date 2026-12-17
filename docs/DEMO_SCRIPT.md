@@ -1,4 +1,4 @@
-# VendorLens — Demo Script
+# VendorLens — Demo Script (current multi-page UI)
 
 **One line:** "A normal tool checks whether an invoice is *valid*.
 VendorLens checks whether it is *normal for that vendor* — using 12 months
@@ -11,59 +11,64 @@ cd D:\hacathon\vendorlens
 py -m pip install -r requirements.txt
 py -m app.seed
 py -m uvicorn app.main:app --port 8010
-# open http://localhost:8010  ->  click "Reset demo" once for a pristine state
+# open http://localhost:8010  ->  click the reset icon (left rail, bottom) once
 ```
 
-Verify the badge in the sidebar memory card reads `memory: Hindsight ●` (real submission
-mode). If it says `local fallback`, check `.env` (see `.env.example`) —
+The React frontend is pre-built (`frontend/dist/`), so no Node.js is needed.
+Verify the top-bar badge reads **“Hindsight ● live”**. If it says
+“local fallback”, check `.env` (see `.env.example`) and restart the server —
 the demo still runs, but judges must see real Hindsight.
 
 ## 60-second version (video opening / elevator pitch)
 
-1. **(0:00) The pain.** "Accounts-payable teams lose crores to vendor-payment
-   fraud — usually a fake 'bank account changed, pay urgently' email. The
-   invoice looks perfectly valid. Format checks pass."
-2. **(0:15) Memory OFF.** Select `INV-8841` (Shree Ganesh, ₹4,85,000).
-   Toggle **Hindsight Memory OFF**, click **Ask**.
-   Agent: *"Invoice appears valid…"* — because judged in isolation, it is.
-3. **(0:30) Memory ON.** Toggle ON. Six flags appear — walk the screen:
-   5.7× median amount · never billed on Sunday (0/220) · bank account never
-   seen (HDFC ****4821 in 220/220 history) · approver is an intern who never
-   approved this vendor · invoice number mimics paid INV-8839 · terms
-   secretly changed Net 30 → Advance. **HIGH RISK, 100/100.**
-4. **(0:50) It learns.** Click **Confirm fraud** with the note
-   *"Vendor confirmed by phone on known number: email hacked, bank never
-   changed."* That disposition is retained to Hindsight. Now select
-   `CD-3120` (CloudDesk): it jumps AMBER → **RED** with
-   *"Matches a confirmed fraud pattern this week"* — the agent transferred
-   the lesson across vendors. Close: "That's memory compounding."
+1. **(0:00) The pain.** "Vendor-payment fraud usually arrives as a perfect
+   invoice with one changed detail: the bank account. Format checks pass.
+   Money leaves."
+2. **(0:10) Memory OFF.** On **Overview**, click **Review highest risk**
+   (INV-8841, Shree Ganesh, ₹4,85,000). Toggle the top-bar **Memory switch
+   OFF**, then **Ask**. Agent: *"Invoice appears valid…"* — judged in
+   isolation, it is.
+3. **(0:25) Memory ON.** Toggle **ON**. Six ReUI Badge flags + a **100**
+   risk ring: 5.7× median amount · never billed Sunday (0/220) · bank never
+   seen (HDFC ****4821 in 220/220) · intern approver · invoice number mimics
+   paid INV-8839 · terms Net 30 → Advance. **HIGH RISK.**
+4. **(0:45) It learns.** Type a note (*"Vendor confirmed by phone on known
+   number: email hacked, bank never changed."*) → **Confirm fraud**. A
+   Sonner toast confirms: retained to Hindsight (with Undo). Switch the
+   invoice chip to **CD-3120**: AMBER → **HIGH RISK** — *"Matches a
+   confirmed fraud pattern this week"*, learned from the other vendor.
+   Close: "That's memory compounding."
 
 ## 3-minute judge version (adds depth)
 
-- **Step 4 — controls matter:** show `INV-8850` (green pass) and `RC-7280`
-  Royal Caterers (Saturday billing is *normal for them* — green). "We don't
-  flag weird invoices; we flag invoices that are weird *for that vendor*."
-- **Step 5 — exceptions are remembered, not just anomalies:** in Ask Agent
-  on INV-8841, point out the recalled Diwali memory: 2.8–3.6L spikes were a
-  genuine advance confirmed by Meera Nair — *"large amounts alone are not
-  fraud for this vendor."* Ask: *"Why is this suspicious?"* and read the
-  grounded answer citing exact counts (0/220, 195/220…).
-- **Step 6 — cold start honesty:** select `NP-001` (NewPrint, no history):
-  **NO BASELINE / insufficient memory** — the agent refuses to guess and
-  asks for supporting documents instead of clearing on format alone.
-- **Step 7 — inspect the memory itself:** scroll to *Retained memories* in
-  the detail panel; open `GET /api/vendors/shree_ganesh/profile` to show
-  Hindsight `reflect()` synthesising the bank. Name the five banks:
-  one per vendor + `fraud-patterns-shared`.
+- **Controls pass:** in **AP Inbox** (ReUI DataGrid — try sorting by Amount,
+  filtering by status, exporting CSV), open **INV-8850** (green) and
+  **RC-7280** Royal Caterers (Saturday billing is normal *for them*).
+  "We don't flag weird invoices; we flag invoices weird *for that vendor*."
+- **Exceptions are remembered:** Ask on INV-8841 about past exceptions —
+  the recalled Diwali memory explains ₹2.8–3.6L spikes were genuine:
+  *"large amounts alone are not fraud for this vendor."* Point at the
+  exact counts in the answer (0/220, 195/220…).
+- **Cold start honesty:** **NP-001** (NewPrint) → **NO BASELINE**. The agent
+  refuses to guess and requests documents instead of clearing on format.
+- **Vendors & Memory page:** open a vendor card — billing-rhythm chart
+  (dashed = never billed that weekday), baseline stats (median/P95/range),
+  then **Reflect memory (Hindsight)** to synthesize the bank live, and
+  expand **Retained memories** to show exactly what's stored.
+- **Fraud Patterns page:** the shared `fraud-patterns-shared` bank, the
+  Confirm → Retain → Escalate flow, and the disposition timeline.
+- **Power moves (optional):** press **Ctrl+K** (command palette — jump to
+  any invoice/vendor/page), **/** to search, moon icon (top rail) for dark
+  mode, **Copy summary / Print evidence** on Invoice Detail.
 - **Close on business value:** "AP teams process thousands of invoices; the
   same edge cases recur. VendorLens turns every human disposition into
   institutional memory — the next bank-change attempt, on any vendor, is
-  caught in seconds. This is the $50/month product from the brief:
-  a junior AP clerk with the memory of your best senior."
+  caught in seconds. A junior AP clerk with the memory of your best senior."
 
 ## If something breaks live
 
-- Hindsight/Groq down → app falls back to local memory + template answers;
-  the evidence panel (computed deterministically in code) still works.
-- Wrong state → **Reset demo** (sidebar memory card) restores the seeded inbox,
-  history and memories. Verified flow: `py -m app.smoke` → `SMOKE PASS`.
+- Hindsight/Groq down → per-call fallback to local mirror + template
+  answers; the evidence panel (deterministic code) still works.
+- Wrong state → reset icon (left rail, bottom) → confirm in the modal.
+  Verified flow: `py -m app.smoke` → `SMOKE PASS`; in real mode the reset
+  also deletes/re-seeds the cloud demo banks.
