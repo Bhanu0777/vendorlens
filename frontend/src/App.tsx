@@ -227,7 +227,6 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
   const isHindsight = state?.memory_mode === "hindsight";
 
   const navCls = ({ isActive }: { isActive: boolean }) => `pill ${isActive ? "active" : ""}`;
-  const railCls = ({ isActive }: { isActive: boolean }) => `rail-btn ${isActive ? "active" : ""}`;
   const isInvoiceActive = location.pathname.startsWith("/invoice");
 
   return (
@@ -313,6 +312,15 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
           <span className={`badge ${isHindsight ? "green" : "neutral"}`}>
             {state ? (isHindsight ? "Hindsight ● live" : "local fallback") : "memory: …"}
           </span>
+          <button className="icon-btn" onClick={toggleTheme} title="Toggle dark mode" aria-label="Toggle dark mode">
+            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+          </button>
+          <button className="icon-btn" title="How to run the demo" aria-label="Help" onClick={() => setHelpOpen(true)}>
+            <CircleHelp aria-hidden="true" />
+          </button>
+          <button className="icon-btn" title="Reset demo" aria-label="Reset demo" onClick={() => setResetOpen(true)}>
+            <RotateCcw aria-hidden="true" />
+          </button>
 
           <div className="user-wrap">
             <button
@@ -377,38 +385,6 @@ function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void 
       </header>
 
       <div className="body-row">
-        {/* ================= Icon rail ================= */}
-        <aside className="rail" aria-label="Quick navigation">
-          <button className="rail-plain" onClick={toggleTheme} title="Toggle dark mode" aria-label="Toggle dark mode">
-            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-          </button>
-          <div className="rail-group">
-            <NavLink to="/" end className={railCls} title="Overview">
-              <LayoutGrid aria-hidden="true" />
-            </NavLink>
-            <NavLink to="/inbox" className={railCls} title="AP Inbox">
-              <InboxIcon aria-hidden="true" />
-            </NavLink>
-            <NavLink to="/invoice" className={isInvoiceActive ? "rail-btn active" : "rail-btn"} title="Invoice Detail">
-              <FileText aria-hidden="true" />
-            </NavLink>
-            <NavLink to="/vendors" className={railCls} title="Vendors & Memory">
-              <Users aria-hidden="true" />
-            </NavLink>
-            <NavLink to="/memory" className={railCls} title="Fraud Patterns">
-              <ShieldCheck aria-hidden="true" />
-            </NavLink>
-          </div>
-          <span className="rail-spacer" />
-          <div className="rail-group">
-            <button className="rail-btn" id="helpBtn" title="How to run the demo" onClick={() => setHelpOpen(true)}>
-              <CircleHelp aria-hidden="true" />
-            </button>
-            <button className="rail-btn" id="resetBtn" title="Reset demo" onClick={() => setResetOpen(true)}>
-              <RotateCcw aria-hidden="true" />
-            </button>
-          </div>
-        </aside>
 
         {/* ================= Main ================= */}
         <div
