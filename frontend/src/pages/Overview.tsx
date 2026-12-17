@@ -207,7 +207,7 @@ export default function Overview({
           <div className="chart-inner-head">
             <span>Flagged vs Clear</span>
             <div className="legend">
-              <span className="lg flag" /> Flagged <span className="lg clear" /> Clear
+              <span className="lg flagged" /> Flagged <span className="lg clear" /> Clear
             </div>
           </div>
           <div className="chart-wrap">
@@ -228,7 +228,7 @@ export default function Overview({
                       </div>
                       <div className="bar-stack">
                         {d.flaggedAmt > 0 && (
-                          <div className={`bar-seg flag ${d.clearAmt === 0 ? "only" : ""}`} style={{ height: `${flagPct}%` }} />
+                          <div className={`bar-seg flagged ${d.clearAmt === 0 ? "only" : ""}`} style={{ height: `${flagPct}%` }} />
                         )}
                         {d.clearAmt > 0 && (
                           <div className={`bar-seg clear ${d.flaggedAmt === 0 ? "only" : ""}`} style={{ height: `${clearPct}%` }} />

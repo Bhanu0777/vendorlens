@@ -242,12 +242,12 @@ textarea { resize: vertical; min-height: 62px; margin: 8px 0; }
 .mini-sub b { color: var(--green); }
 .legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .legend .lg { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-left: 8px; }
-.legend .flag { background: var(--orange); } .legend .clear { background: var(--black); }
+.legend .flagged { background: var(--orange); } .legend .clear { background: var(--black); }
 .chart { display: flex; align-items: flex-end; gap: 20px; height: 180px; padding: 6px 8px 0; border-bottom: 1px solid var(--line); }
 .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
 .bar-stack { width: 36px; display: flex; flex-direction: column; justify-content: flex-end; height: 132px; }
 .bar-seg { flex: 0 0 auto; min-height: 0; }
-.bar-seg.flag { background: repeating-linear-gradient(-45deg, var(--orange) 0 5px, #ff7a3c 5px 10px); border-radius: 7px 7px 0 0; }
+.bar-seg.flagged { background: repeating-linear-gradient(-45deg, var(--orange) 0 5px, #ff7a3c 5px 10px); border-radius: 7px 7px 0 0; }
 .bar-seg.clear { background: var(--black); border-radius: 0 0 7px 7px; }
 .bar-seg.only { border-radius: 7px; }
 .bar-label { font-size: 11.5px; color: var(--muted); font-weight: 600; text-align: center; }
@@ -685,3 +685,29 @@ th.sortable:hover { color: var(--ink); }
 .updated-at { display: inline-block; margin-top: 4px; color: var(--muted); }
 .icon-btn.spinning svg { animation: spin .7s linear infinite; }
 @media print { .scroll-top, .user-menu, #palette, #helpModal, .api-banner { display: none !important; } }
+
+/* ---------- Full-screen header fit (single row, nothing clipped) ---------- */
+.topbar { flex-wrap: nowrap; }
+.topbar .brand { flex: none; }
+.pillnav { overflow-x: auto; scrollbar-width: none; flex: none; }
+.pillnav::-webkit-scrollbar { display: none; }
+.top-actions { flex-wrap: nowrap; margin-left: auto; min-width: 0; }
+.top-search { width: 176px; min-width: 0; flex: none; }
+.mini { display: flex; flex-direction: column; }
+.mini-sub { margin-top: auto; }
+@media (max-width: 1720px) { .top-search { display: none; } }
+@media (max-width: 1420px) {
+  .user-meta, .user-chev { display: none; }
+  .user-chip { padding: 5px 6px; }
+  .pill { padding: 8px 14px; }
+  .icon-btn { width: 38px; height: 38px; }
+}
+@media (max-width: 1220px) {
+  #bellBtn { display: none; }
+  .mem-toggle > span:first-child { display: none; }
+}
+@media (max-width: 1020px) {
+  .topbar { flex-wrap: wrap; }
+  .top-actions { flex-wrap: wrap; margin-left: 0; }
+  .pillnav { order: 3; width: 100%; }
+}
