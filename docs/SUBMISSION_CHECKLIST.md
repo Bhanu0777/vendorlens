@@ -1,6 +1,6 @@
 # VendorLens — Submission Checklist
 
-Mapped to the **HackWithHyderabad 4.0** problem statement
+Mapped to the official problem statement
 (*AI Agents That Learn Using Hindsight*). Work through top to bottom.
 
 ## 1. Problem-statement fit
@@ -49,7 +49,7 @@ Mapped to the **HackWithHyderabad 4.0** problem statement
 - [ ] **Live demo** — run `py -m uvicorn app.main:app --port 8010`,
       click **Reset demo**, then follow the 3-minute judge script.
 - [ ] **Content deliverables (every team member)** — Article + Social media
-      post + Video, per the official *Hackathon Content Guide* (Google Doc
+      post + Video, per the official Content Guide (Google Doc
       linked in the brief — follow its exact format/hashtags wherever it
       differs from the drafts). Personalisation-ready drafts:
       `docs/CONTENT_DRAFTS.md`.

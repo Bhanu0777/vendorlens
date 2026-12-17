@@ -24,7 +24,6 @@ from .memory import get_memory
 from .seed import DB_PATH, seed_database, seed_memory
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-STATIC_DIR = BASE_DIR / "app" / "static"
 
 
 def _load_dotenv():
@@ -66,7 +65,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 async def no_cache_dashboard(request, call_next):
     """Never serve a stale mix of old HTML + new JS after a UI update."""
     response = await call_next(request)
-    if request.url.path in ("/", "/assets") or request.url.path.startswith(("/static/", "/assets/")):
+    if request.url.path in ("/", "/assets") or request.url.path.startswith("/assets/"):
         response.headers["Cache-Control"] = "no-cache, must-revalidate"
     return response
 
@@ -531,12 +530,8 @@ def reset_demo():
     return {"ok": True, "memory_mode": mode}
 
 
-if STATIC_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
-
 # React frontend (frontend/ — Vite build output in frontend/dist).
-# Serves the built SPA at / when present; falls back to the legacy
-# vanilla UI in app/static/ so the demo never hard-breaks.
+# Serves the built SPA at / when present.
 FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 if (FRONTEND_DIST / "assets").exists():
     app.mount("/assets", StaticFiles(directory=str(FRONTEND_DIST / "assets")), name="frontend-assets")
@@ -555,7 +550,4 @@ def index():
     dist_index = FRONTEND_DIST / "index.html"
     if dist_index.exists():
         return FileResponse(dist_index)
-    index_file = STATIC_DIR / "index.html"
-    if index_file.exists():
-        return FileResponse(index_file)
-    return {"service": "VendorLens API — open /docs"}
+    return {"service": "VendorLens API — build frontend/dist (cd frontend && npm run build) or open /docs"}
