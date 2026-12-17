@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { ToastItem, AppState } from "./types";
+import type { AppState } from "./types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const fmt = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 
@@ -74,43 +75,20 @@ export function ScoreRing({ score, level }: { score: number; level: string }) {
   );
 }
 
-export function Skeleton() {
+export function LoadingSkeleton() {
   return (
     <div id="skeleton" aria-hidden="true">
-      <div className="sk sk-hero" />
+      <Skeleton className="mb-[18px] h-[54px] w-1/2 rounded-[18px]" />
       <div className="sk-row">
-        <div className="sk sk-card" />
-        <div className="sk sk-card" />
-        <div className="sk sk-card" />
-        <div className="sk sk-card" />
+        <Skeleton className="h-[170px] flex-1 rounded-[18px]" />
+        <Skeleton className="h-[170px] flex-1 rounded-[18px]" />
+        <Skeleton className="h-[170px] flex-1 rounded-[18px]" />
+        <Skeleton className="h-[170px] flex-1 rounded-[18px]" />
       </div>
       <div className="sk-row">
-        <div className="sk sk-wide" />
-        <div className="sk sk-wide" />
+        <Skeleton className="h-[240px] flex-1 rounded-[18px]" />
+        <Skeleton className="h-[240px] flex-1 rounded-[18px]" />
       </div>
-    </div>
-  );
-}
-
-export function Toasts({ toasts, dismiss }: { toasts: ToastItem[]; dismiss: (id: number) => void }) {
-  return (
-    <div className="toast-wrap" aria-live="polite">
-      {toasts.map((t) => (
-        <div key={t.id} className={`toast ${t.type}`}>
-          {t.msg}
-          {t.actionLabel && t.onAction && (
-            <button
-              className="toast-action"
-              onClick={async () => {
-                dismiss(t.id);
-                await t.onAction?.();
-              }}
-            >
-              {t.actionLabel}
-            </button>
-          )}
-        </div>
-      ))}
     </div>
   );
 }

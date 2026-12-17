@@ -1,8 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HashRouter, NavLink, Routes, Route, useLocation, useNavigate } from "react-router-dom";
-import type { AppState, SharedMemory, ToastItem, ToastType } from "./types";
+import type { AppState, SharedMemory, ToastType } from "./types";
 import { fetchShared, fetchState, postReset, downloadCSV } from "./api";
-import { CommandPalette, ConfirmModal, HelpModal, Skeleton, Toasts, vendorName } from "./components";
+import { CommandPalette, ConfirmModal, HelpModal, LoadingSkeleton, vendorName } from "./components";
+import { toast as sonnerToast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "next-themes";
+import {
+  Bell,
+  CircleHelp,
+  FileText,
+  Inbox as InboxIcon,
+  LayoutGrid,
+  Moon,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  Sun,
+  TriangleAlertIcon,
+  Users,
+} from "lucide-react";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert";
+import { Button } from "@/components/ui/button";
 import Overview from "./pages/Overview";
 import Inbox from "./pages/Inbox";
 import InvoiceDetail from "./pages/InvoiceDetail";
@@ -17,32 +37,20 @@ const PAGE_DEFS = [
   { path: "/memory", label: "Fraud Patterns", sub: "Shared cross-vendor learning" },
 ];
 
-function useTheme() {
-  const [theme, setTheme] = useState<string>(() => {
-    try {
-      return (
-        localStorage.getItem("vendorlens-theme") ||
-        (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-      );
-    } catch {
-      return "light";
-    }
-  });
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("vendorlens-theme", theme);
-    } catch {
-      /* ignore */
-    }
-  }, [theme]);
-  return { theme, toggle: () => setTheme((t) => (t === "dark" ? "light" : "dark")) };
+function initialTheme(): string {
+  try {
+    return (
+      localStorage.getItem("vendorlens-theme") ||
+      (window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    );
+  } catch {
+    return "light";
+  }
 }
 
-function Shell() {
+function Shell({ theme, toggleTheme }: { theme: string; toggleTheme: () => void }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { theme, toggle: toggleTheme } = useTheme();
 
   const [state, setState] = useState<AppState | null>(null);
   const [shared, setShared] = useState<SharedMemory | null>(null);
@@ -55,7 +63,6 @@ function Shell() {
       return true;
     }
   });
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
@@ -64,17 +71,26 @@ function Shell() {
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [updatedAt, setUpdatedAt] = useState("");
   const mainRef = useRef<HTMLDivElement>(null);
-  const toastId = useRef(0);
 
+  // Sonner owns toasts (ReUI/shadcn owner for transient confirmations).
   const toast = useCallback(
     (msg: string, type: ToastType = "success", action?: { label: string; fn: () => void | Promise<void> }) => {
-      const id = ++toastId.current;
-      setToasts((t) => [...t, { id, msg, type, actionLabel: action?.label, onAction: action?.fn }]);
-      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3800);
+      const opts = action
+        ? {
+            action: {
+              label: action.label,
+              onClick: () => {
+                void action.fn();
+              },
+            },
+          }
+        : undefined;
+      if (type === "error") sonnerToast.error(msg, opts);
+      else if (type === "warn") sonnerToast.warning(msg, opts);
+      else sonnerToast.success(msg, opts);
     },
     []
   );
-  const dismissToast = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const reload = useCallback(async () => {
     try {
@@ -266,22 +282,13 @@ function Shell() {
             aria-label="Refresh data"
             onClick={refresh}
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 12a9 9 0 1 1-2.6-6.3L21 8" />
-              <path d="M21 3v5h-5" />
-            </svg>
+            <RefreshCw aria-hidden="true" />
           </button>
           <button className="icon-btn" title="Command palette (Ctrl+K)" aria-label="Open command palette" onClick={() => setPaletteOpen(true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
+            <Search aria-hidden="true" />
           </button>
           <button className="icon-btn" title="Go to fraud patterns" aria-label="Alerts" onClick={() => navigate("/memory")}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" />
-              <path d="M13.7 21a2 2 0 0 1-3.4 0" />
-            </svg>
+            <Bell aria-hidden="true" />
             <span className="dot" />
           </button>
           <label className="mem-toggle" title="Toggle Hindsight memory">
@@ -373,65 +380,32 @@ function Shell() {
         {/* ================= Icon rail ================= */}
         <aside className="rail" aria-label="Quick navigation">
           <button className="rail-plain" onClick={toggleTheme} title="Toggle dark mode" aria-label="Toggle dark mode">
-            {theme === "dark" ? (
-              <svg className="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-              </svg>
-            ) : (
-              <svg className="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-              </svg>
-            )}
+            {theme === "dark" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
           </button>
           <div className="rail-group">
             <NavLink to="/" end className={railCls} title="Overview">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <rect x="3" y="3" width="7" height="7" rx="1.5" />
-                <rect x="14" y="3" width="7" height="7" rx="1.5" />
-                <rect x="3" y="14" width="7" height="7" rx="1.5" />
-                <rect x="14" y="14" width="7" height="7" rx="1.5" />
-              </svg>
+              <LayoutGrid aria-hidden="true" />
             </NavLink>
             <NavLink to="/inbox" className={railCls} title="AP Inbox">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M22 12h-6l-2 3h-4l-2-3H2" />
-                <path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z" />
-              </svg>
+              <InboxIcon aria-hidden="true" />
             </NavLink>
             <NavLink to="/invoice" className={isInvoiceActive ? "rail-btn active" : "rail-btn"} title="Invoice Detail">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                <path d="M14 2v6h6M9 13h6M9 17h6" />
-              </svg>
+              <FileText aria-hidden="true" />
             </NavLink>
             <NavLink to="/vendors" className={railCls} title="Vendors & Memory">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
-              </svg>
+              <Users aria-hidden="true" />
             </NavLink>
             <NavLink to="/memory" className={railCls} title="Fraud Patterns">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z" />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
+              <ShieldCheck aria-hidden="true" />
             </NavLink>
           </div>
           <span className="rail-spacer" />
           <div className="rail-group">
             <button className="rail-btn" id="helpBtn" title="How to run the demo" onClick={() => setHelpOpen(true)}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01" />
-              </svg>
+              <CircleHelp aria-hidden="true" />
             </button>
             <button className="rail-btn" id="resetBtn" title="Reset demo" onClick={() => setResetOpen(true)}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 12a9 9 0 1 0 2.6-6.3L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
+              <RotateCcw aria-hidden="true" />
             </button>
           </div>
         </aside>
@@ -445,16 +419,20 @@ function Shell() {
         >
           <main className="content">
             {loadError && (
-              <div className="api-banner">
-                <span>⚠ Couldn&rsquo;t reach the VendorLens API. The server may be down or still starting.</span>
-                <button className="btn primary sm" onClick={reload}>
-                  Retry
-                </button>
-              </div>
+              <Alert variant="destructive" className="mb-4">
+                <TriangleAlertIcon />
+                <AlertTitle>Couldn&rsquo;t reach the VendorLens API</AlertTitle>
+                <AlertDescription>The server may be down or still starting.</AlertDescription>
+                <AlertAction>
+                  <Button size="xs" variant="outline" onClick={reload}>
+                    Retry
+                  </Button>
+                </AlertAction>
+              </Alert>
             )}
             {!state ? (
               !loadError ? (
-                <Skeleton />
+                <LoadingSkeleton />
               ) : null
             ) : (
               <Routes>
@@ -501,15 +479,27 @@ function Shell() {
         onConfirm={doReset}
         onCancel={() => setResetOpen(false)}
       />
-      <Toasts toasts={toasts} dismiss={dismissToast} />
+      <Toaster position="bottom-right" />
     </div>
   );
 }
 
 export default function App() {
+  const [theme, setTheme] = useState<string>(initialTheme);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("vendorlens-theme", theme);
+    } catch {
+      /* ignore */
+    }
+  }, [theme]);
+  const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
   return (
     <HashRouter>
-      <Shell />
+      <ThemeProvider forcedTheme={theme} attribute="data-theme" defaultTheme={theme} disableTransitionOnChange>
+        <Shell theme={theme} toggleTheme={toggleTheme} />
+      </ThemeProvider>
     </HashRouter>
   );
 }

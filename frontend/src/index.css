@@ -1,6 +1,98 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* shadcn/ReUI design tokens (base-nova). Source vars are namespaced where
+   our legacy Finexy vars would clash (--muted is text color in our theme,
+   so the shadcn muted surface uses --muted-bg). */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted-bg);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-invert: var(--invert);
+  --color-invert-foreground: var(--invert-foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.002 247);
+  --foreground: oklch(0.21 0.006 285);
+  --card-foreground: oklch(0.21 0.006 285);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.006 285);
+  --primary: oklch(0.21 0.006 285);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.967 0.001 286);
+  --secondary-foreground: oklch(0.21 0.006 285);
+  --muted-bg: oklch(0.967 0.001 286);
+  --muted-foreground: oklch(0.552 0.016 285);
+  --accent: oklch(0.967 0.001 286);
+  --accent-foreground: oklch(0.21 0.006 285);
+  --destructive: oklch(0.577 0.245 27);
+  --destructive-foreground: oklch(0.505 0.213 27.5);
+  --success: oklch(0.6 0.17 160);
+  --success-foreground: oklch(0.45 0.14 160);
+  --warning: oklch(0.7 0.16 70);
+  --warning-foreground: oklch(0.48 0.14 60);
+  --info: oklch(0.58 0.11 230);
+  --info-foreground: oklch(0.45 0.11 230);
+  --invert: oklch(0.21 0.006 285);
+  --invert-foreground: oklch(0.985 0 0);
+  --border: oklch(0.92 0.004 286);
+  --ring: oklch(0.7 0.01 286);
+}
+[data-theme="dark"] {
+  --background: oklch(0.17 0.004 285);
+  --foreground: oklch(0.95 0.002 286);
+  --card-foreground: oklch(0.95 0.002 286);
+  --popover: oklch(0.21 0.006 285);
+  --popover-foreground: oklch(0.95 0.002 286);
+  --primary: oklch(0.95 0.002 286);
+  --primary-foreground: oklch(0.21 0.006 285);
+  --secondary: oklch(0.27 0.005 286);
+  --secondary-foreground: oklch(0.95 0.002 286);
+  --muted-bg: oklch(0.27 0.005 286);
+  --muted-foreground: oklch(0.71 0.01 286);
+  --accent: oklch(0.27 0.005 286);
+  --accent-foreground: oklch(0.95 0.002 286);
+  --destructive: oklch(0.65 0.22 25);
+  --destructive-foreground: oklch(0.704 0.191 22.2);
+  --success: oklch(0.72 0.16 160);
+  --success-foreground: oklch(0.765 0.177 163.2);
+  --warning: oklch(0.8 0.15 75);
+  --warning-foreground: oklch(0.828 0.189 84.4);
+  --info: oklch(0.72 0.12 230);
+  --info-foreground: oklch(0.746 0.16 232.7);
+  --invert: oklch(0.95 0.002 286);
+  --invert-foreground: oklch(0.21 0.006 285);
+  --border: oklch(1 0 0 / 12%);
+  --ring: oklch(0.55 0.01 286);
+}
+
 /* VendorLens — full-screen multi-page dashboard (Finexy-inspired) */
 * { box-sizing: border-box; }
 :root {
@@ -18,7 +110,7 @@
   --amber: #e8860a;
   --red: #d92d20;
   --grey-dot: #98a2b3;
-  --radius: 20px;
+  --card-radius: 20px;
   --sidebar: 268px;
 }
 html, body { height: 100%; }
@@ -107,7 +199,7 @@ h3 { font-size: 16px; margin: 0; }
 footer { color: var(--muted); font-size: 12px; padding: 26px 4px 0; }
 
 /* ---------- Cards & shared ---------- */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--card-radius); padding: 22px; }
 .card-head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
 .btn { border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 700; font-size: 14px; }
 .btn.sm { padding: 9px 17px; font-size: 13px; }
@@ -194,10 +286,10 @@ textarea { resize: vertical; min-height: 62px; margin: 8px 0; }
 .fpill.active { background: var(--black); color: #fff; border-color: var(--black); }
 .fcount { opacity: .65; font-weight: 800; margin-left: 4px; }
 .table-wrap { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-thead th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12.5px; padding: 11px 10px; background: var(--shell); }
-thead th:first-child { border-radius: 12px 0 0 12px; } thead th:last-child { border-radius: 0 12px 12px 0; }
-tbody td { padding: 14px 10px; border-bottom: 1px solid #f0f2ec; vertical-align: middle; }
+.table-wrap table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+.table-wrap thead th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12.5px; padding: 11px 10px; background: var(--shell); }
+.table-wrap thead th:first-child { border-radius: 12px 0 0 12px; } .table-wrap thead th:last-child { border-radius: 0 12px 12px 0; }
+.table-wrap tbody td { padding: 14px 10px; border-bottom: 1px solid #f0f2ec; vertical-align: middle; }
 tbody tr.inv-row { cursor: pointer; }
 tbody tr.inv-row:hover { background: #fafbf8; }
 tbody tr.inv-row.selected { background: #fff6f1; box-shadow: inset 3px 0 0 var(--orange); }
@@ -445,7 +537,7 @@ details.mem-details summary { cursor: pointer; font-weight: 700; font-size: 13px
 .wallet-tile .w-stat { font-size: 11px; font-weight: 700; color: var(--green); }
 .wallet-tile .w-stat.off { color: var(--amber); }
 .mini:not(.orange) { background: var(--shell); border-color: transparent; }
-.mini.orange { border-radius: var(--radius); }
+.mini.orange { border-radius: var(--card-radius); }
 .chart-inner-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #4a4f47; margin-bottom: 8px; }
 .chart-wrap { display: flex; gap: 10px; align-items: stretch; }
 .chart-axis { display: flex; flex-direction: column; justify-content: space-between; height: 158px; padding: 2px 0 22px; font-size: 10.5px; color: var(--muted); font-weight: 600; text-align: right; min-width: 34px; }

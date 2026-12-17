@@ -1,7 +1,12 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { FilterIcon } from "lucide-react";
 import type { AppState, Vendor } from "../types";
-import { Counter, fmt, fmtCompact, fmtDate, levelLabel, vendorName } from "../components";
+import { Counter, fmt, fmtCompact, vendorName } from "../components";
+import InvoiceGrid from "../components/InvoiceGrid";
+import { Frame, FramePanel } from "@/components/reui/frame";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function greeting() {
   const h = new Date().getHours();
@@ -65,13 +70,11 @@ export default function Overview({
   const maxTotal = Math.max(...perVendor.map((d) => d.total), 1);
 
   const q = filterText.trim().toLowerCase();
-  const recentRows = [...invs]
-    .filter(
-      (inv) =>
-        !q ||
-        `${inv.invoice_number} ${vendorName(state, inv.vendor_id)} ${inv.approver}`.toLowerCase().includes(q)
-    )
-    .sort((a, b) => b.evaluation.score - a.evaluation.score);
+  const recentRows = invs.filter(
+    (inv) =>
+      !q ||
+      `${inv.invoice_number} ${vendorName(state, inv.vendor_id)} ${inv.approver}`.toLowerCase().includes(q)
+  );
 
   return (
     <>
@@ -269,83 +272,25 @@ export default function Overview({
           </div>
         </div>
 
-        <div className="card recent-card">
-          <div className="card-head-row">
-            <h3>Recent Invoices</h3>
-            <div className="inbox-tools">
-              <label className="search-box">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
-                <input
-                  type="text"
+        <Frame>
+          <FramePanel>
+            <div className="card-head-row">
+              <h3>Recent Invoices</h3>
+              <div className="flex items-center gap-2">
+                <Input
+                  className="w-[190px]"
                   placeholder="Search"
                   value={filterText}
                   onChange={(e) => setFilter(e.target.value)}
                 />
-              </label>
-              <button className="btn ghost sm" onClick={() => navigate("/inbox")}>
-                Filter ⧩
-              </button>
+                <Button variant="outline" size="sm" onClick={() => navigate("/inbox")}>
+                  <FilterIcon /> Filter
+                </Button>
+              </div>
             </div>
-          </div>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th></th>
-                  <th>Invoice</th>
-                  <th>Vendor</th>
-                  <th>Amount</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentRows.length ? (
-                  recentRows.map((inv) => (
-                    <tr key={inv.id} className="inv-row" onClick={() => navigate(`/invoice/${inv.id}`)}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          readOnly
-                          checked={inv.evaluation.level === "red"}
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                      </td>
-                      <td>
-                        <span className="inv-num">{inv.invoice_number}</span>
-                      </td>
-                      <td>
-                        {vendorName(state, inv.vendor_id)}
-                        <div className="inv-meta">{inv.approver}</div>
-                      </td>
-                      <td className="amount">{fmt(inv.amount)}</td>
-                      <td style={{ whiteSpace: "nowrap" }}>
-                        <span className={`status ${inv.evaluation.level}`}>
-                          <span className="sdot" />
-                          {levelLabel(inv.evaluation.level)}
-                        </span>
-                      </td>
-                      <td style={{ whiteSpace: "nowrap" }} title={inv.date}>
-                        {fmtDate(inv.date)}
-                      </td>
-                      <td className="row-arrow">···</td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="muted-sm" style={{ padding: "18px 10px" }}>
-                      No invoices match “{filterText}”.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+            <InvoiceGrid state={state} rows={recentRows} onRowClick={(id) => navigate(`/invoice/${id}`)} />
+          </FramePanel>
+        </Frame>
       </div>
     </>
   );

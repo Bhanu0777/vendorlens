@@ -1,0 +1,165 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  useTable,
+  type ColumnDef,
+  type PaginationState,
+  type SortingState,
+} from "@tanstack/react-table";
+import {
+  DataGrid,
+  DataGridContainer,
+  dataGridFeatures,
+  type DataGridFeatures,
+} from "@/components/reui/data-grid/data-grid";
+import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
+import { DataGridPagination } from "@/components/reui/data-grid/data-grid-pagination";
+import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll-area";
+import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
+import { Badge } from "@/components/reui/badge";
+import type { AppState, Invoice } from "../types";
+import { fmt, fmtDate, levelLabel, vendorName } from "../components";
+
+type BadgeVariant = "destructive-light" | "warning-light" | "success-light" | "secondary";
+
+const STATUS_VARIANT: Record<string, BadgeVariant> = {
+  red: "destructive-light",
+  amber: "warning-light",
+  green: "success-light",
+  insufficient: "secondary",
+};
+
+const DISPOSITION_VARIANT: Record<string, BadgeVariant> = {
+  fraud_confirmed: "destructive-light",
+  genuine_exception: "success-light",
+  needs_verification: "warning-light",
+};
+
+export function StatusBadge({ level }: { level: string }) {
+  return (
+    <Badge variant={STATUS_VARIANT[level] || "secondary"} size="sm" radius="full">
+      {levelLabel(level)}
+    </Badge>
+  );
+}
+
+export function DispositionBadge({ disposition }: { disposition: string }) {
+  return (
+    <Badge variant={DISPOSITION_VARIANT[disposition] || "secondary"} size="xs" radius="full">
+      {disposition}
+    </Badge>
+  );
+}
+
+export default function InvoiceGrid({
+  state,
+  rows,
+  onRowClick,
+}: {
+  state: AppState;
+  rows: Invoice[];
+  onRowClick: (id: number) => void;
+}) {
+  const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: 10 });
+  const [sorting, setSorting] = useState<SortingState>([{ id: "score", desc: true }]);
+
+  useEffect(() => {
+    setPagination((p) => ({ ...p, pageIndex: 0 }));
+  }, [rows]);
+
+  const columns = useMemo<ColumnDef<DataGridFeatures, Invoice>[]>(
+    () => [
+      {
+        id: "invoice",
+        accessorKey: "invoice_number",
+        header: ({ column }) => <DataGridColumnHeader title="Invoice" column={column} />,
+        cell: ({ row }) => (
+          <div className="flex flex-col gap-0.5">
+            <span className="font-semibold text-foreground">{row.original.invoice_number}</span>
+            <span className="text-xs text-muted-foreground">
+              score {row.original.evaluation.score}/100 · {row.original.weekday}
+            </span>
+          </div>
+        ),
+        size: 170,
+        enableSorting: true,
+        enableHiding: false,
+      },
+      {
+        id: "vendor",
+        accessorFn: (row) => vendorName(state, row.vendor_id),
+        header: ({ column }) => <DataGridColumnHeader title="Vendor" column={column} />,
+        cell: ({ row }) => (
+          <div className="flex flex-col gap-0.5">
+            <span>{vendorName(state, row.original.vendor_id)}</span>
+            <span className="text-xs text-muted-foreground">{row.original.approver}</span>
+          </div>
+        ),
+        size: 210,
+        enableSorting: true,
+        enableHiding: false,
+      },
+      {
+        id: "amount",
+        accessorKey: "amount",
+        header: ({ column }) => <DataGridColumnHeader title="Amount" column={column} />,
+        cell: ({ row }) => <span className="font-semibold tabular-nums">{fmt(row.original.amount)}</span>,
+        size: 130,
+        enableSorting: true,
+        enableHiding: false,
+      },
+      {
+        id: "score",
+        accessorFn: (row) => row.evaluation.score,
+        header: ({ column }) => <DataGridColumnHeader title="Status" column={column} />,
+        cell: ({ row }) => (
+          <div className="flex items-center gap-1.5">
+            <StatusBadge level={row.original.evaluation.level} />
+            {row.original.disposition && <DispositionBadge disposition={row.original.disposition} />}
+          </div>
+        ),
+        size: 190,
+        enableSorting: true,
+        enableHiding: false,
+      },
+      {
+        id: "date",
+        accessorKey: "date",
+        header: ({ column }) => <DataGridColumnHeader title="Date" column={column} />,
+        cell: ({ row }) => <span className="tabular-nums">{fmtDate(row.original.date)}</span>,
+        size: 130,
+        enableSorting: true,
+        enableHiding: false,
+      },
+    ],
+    [state]
+  );
+
+  const table = useTable({
+    features: dataGridFeatures,
+    columns,
+    data: rows,
+    pageCount: Math.max(1, Math.ceil(rows.length / pagination.pageSize)),
+    getRowId: (row: Invoice) => String(row.id),
+    state: { pagination, sorting },
+    onPaginationChange: setPagination,
+    onSortingChange: setSorting,
+  });
+
+  return (
+    <DataGrid
+      table={table}
+      recordCount={rows.length}
+      emptyMessage="No invoices match the current filter."
+      onRowClick={(row: Invoice) => onRowClick(row.id)}
+    >
+      <div className="w-full space-y-2.5">
+        <DataGridContainer>
+          <DataGridScrollArea>
+            <DataGridTable />
+          </DataGridScrollArea>
+        </DataGridContainer>
+        <DataGridPagination />
+      </div>
+    </DataGrid>
+  );
+}

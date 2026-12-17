@@ -1,8 +1,18 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { InfoIcon } from "lucide-react";
 import type { AppState } from "../types";
 import { ScoreRing, fmt, fmtDate, levelLabel, vendorName } from "../components";
 import { askInvoice, clearDisposition, postDisposition } from "../api";
+import { Badge } from "@/components/reui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert";
+
+const VERDICT_VARIANT: Record<string, "destructive" | "warning" | "success" | "secondary"> = {
+  red: "destructive",
+  amber: "warning",
+  green: "success",
+  insufficient: "secondary",
+};
 
 type ToastFn = (
   msg: string,
@@ -135,7 +145,9 @@ export default function InvoiceDetail({
               <h3>{inv.invoice_number}</h3>
               <span style={{ display: "flex", alignItems: "center", gap: 14 }}>
                 <ScoreRing score={ev.score} level={ev.level} />
-                <span className={`badge ${ev.level}`}>{levelLabel(ev.level)}</span>
+                <Badge variant={VERDICT_VARIANT[ev.level] || "secondary"} size="lg" radius="full">
+                  {levelLabel(ev.level)}
+                </Badge>
               </span>
             </div>
             <p className="muted-sm" style={{ marginTop: 20 }}>
@@ -160,15 +172,14 @@ export default function InvoiceDetail({
 
             <h4>Memory evidence</h4>
             {!memoryOn ? (
-              <div className="generic-box">
-                <b>Memory OFF — agent sees this invoice in isolation.</b>
-                <br />
-                “Invoice appears valid. GST number matches the vendor record and the format is correct.”
-                <br />
-                <span className="muted-sm">
-                  Turn Hindsight Memory ON (top bar) to see what the agent remembers about this vendor.
-                </span>
-              </div>
+              <Alert variant="info" role="status">
+                <InfoIcon />
+                <AlertTitle>Memory OFF — agent sees this invoice in isolation</AlertTitle>
+                <AlertDescription>
+                  “Invoice appears valid. GST number matches the vendor record and the format is correct.” Turn
+                  Hindsight Memory ON (top bar) to see what the agent remembers about this vendor.
+                </AlertDescription>
+              </Alert>
             ) : ev.level === "insufficient" ? (
               ev.flags.map((f) => (
                 <div className="flag info" key={f.code}>

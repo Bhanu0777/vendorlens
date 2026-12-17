@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import type { AppState, Baseline } from "../types";
 import { fmt } from "../components";
 import { reflectVendor } from "../api";
+import { DispositionBadge } from "../components/InvoiceGrid";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -124,11 +125,8 @@ export default function Vendors({
               {disp.length > 0 && (
                 <div className="disp-row">
                   {disp.map(([k, c]) => (
-                    <span
-                      key={k}
-                      className={`badge ${k === "fraud_confirmed" ? "red" : k === "genuine_exception" ? "green" : "amber"}`}
-                    >
-                      {k}: {c}
+                    <span key={k} className="inline-flex items-center gap-1.5">
+                      <DispositionBadge disposition={k} /> <span className="muted-sm">× {c}</span>
                     </span>
                   ))}
                 </div>

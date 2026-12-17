@@ -78,11 +78,3 @@ export interface SharedMemory {
 }
 
 export type ToastType = "success" | "error" | "warn";
-
-export interface ToastItem {
-  id: number;
-  msg: string;
-  type: ToastType;
-  actionLabel?: string;
-  onAction?: () => void | Promise<void>;
-}

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import type { AppState, SharedMemory } from "../types";
 import { fmt, vendorName } from "../components";
+import { DispositionBadge } from "../components/InvoiceGrid";
 
 export default function FraudPatterns({ state, shared }: { state: AppState; shared: SharedMemory | null }) {
   const navigate = useNavigate();
@@ -84,7 +85,7 @@ export default function FraudPatterns({ state, shared }: { state: AppState; shar
                   <div key={inv.id} className={`tl-item ${color[inv.disposition || ""] || ""}`}>
                     <span className="tl-dot" />
                     <div className="tl-head">
-                      <span className={`badge ${color[inv.disposition || ""] || "neutral"}`}>{inv.disposition}</span>
+                      {inv.disposition ? <DispositionBadge disposition={inv.disposition} /> : null}
                       <button className="tl-link" onClick={() => navigate(`/invoice/${inv.id}`)}>
                         {inv.invoice_number}
                       </button>
