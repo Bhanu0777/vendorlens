@@ -715,7 +715,8 @@ th.sortable:hover { color: var(--ink); }
   min-width: 0;
 }
 .topbar .brand { grid-area: brand; }
-.pillnav { grid-area: nav; justify-self: center; min-width: 0; max-width: 100%; }
+.pillnav { grid-area: nav; justify-self: center; min-width: 0; max-width: 100%; flex-wrap: nowrap; }
+.pill { white-space: nowrap; }
 .top-actions { grid-area: actions; margin-left: 0; }
 .brand-logo { height: 48px; }
 .ov-grid { align-items: start; }
@@ -727,6 +728,10 @@ th.sortable:hover { color: var(--ink); }
   }
   .pillnav { justify-self: start; width: 100%; }
   .pill { padding: 8px 15px; font-size: 13.5px; }
+}
+@media (max-width: 1750px) {
+  .pill { padding: 8px 13px; font-size: 13.5px; }
+  #invoiceBadge { display: none !important; }
 }
 @media (max-width: 1020px) {
   .topbar { grid-template-areas: "brand actions" "nav nav"; flex-wrap: nowrap; }
