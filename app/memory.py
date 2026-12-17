@@ -181,11 +181,21 @@ class VendorMemory:
 
         Remote banks are deleted and recreated by the subsequent seed
         retains, so judges always start from the same seeded state.
+        Banks created at runtime (CSV-import vendors) are tracked in the
+        local mirror, so they are deleted too instead of leaking remotely.
         """
+        bank_ids = set(DEMO_BANKS)
+        try:
+            for e in self._local_events():
+                bid = e.get("bank_id")
+                if bid:
+                    bank_ids.add(bid)
+        except Exception:
+            pass  # mirror read is best-effort; DEMO_BANKS still get reset
         self.reset_local()
         self._ensured_banks.clear()
         if self._client is not None:
-            for bank_id in DEMO_BANKS:
+            for bank_id in sorted(bank_ids):
                 try:
                     self._client.delete_bank(bank_id=bank_id)
                 except Exception:

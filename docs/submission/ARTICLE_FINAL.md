@@ -95,6 +95,6 @@ There are real limitations. The repo ships a seeded sample ledger; connecting a 
 
 The obvious extensions are ingestion (ERP/OCR), approval-chain awareness, and temporal decay so decade-old patterns stop mattering. But the architecture wouldn't change: deterministic evidence, retained outcomes, shared patterns, human decides. The agent's job is to make the next reviewer faster and harder to fool than the last one — and to remember why.
 
-Code: [REPLACE_WITH_GITHUB_REPO_LINK] · Demo video: [REPLACE_WITH_VIDEO_LINK]
+Code: https://github.com/Bhanu0777/vendorlens · Demo video: [REPLACE_WITH_VIDEO_LINK]
 
 *Thanks to Code.in for the tooling support.*

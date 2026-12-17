@@ -38,7 +38,7 @@ Mapped to the **HackWithHyderabad 4.0** problem statement
       git init -b main
       git add -A
       git commit -m "VendorLens: Accounts Payable agent with Hindsight memory"
-      git remote add origin <YOUR_REPO_URL>
+      git remote add origin https://github.com/Bhanu0777/vendorlens.git
       git push -u origin main
       ```
       README + `docs/HOW_HINDSIGHT_IS_USED.md` explain the Hindsight usage —
