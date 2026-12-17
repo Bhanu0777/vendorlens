@@ -74,6 +74,26 @@ for looking well-formatted nor blocks it on suspicion. Trust, like memory,
 has to be earned — and a system that admits what it doesn't know is one
 finance teams can actually deploy.
 
+## From prototype to production
+
+None of this requires rewriting a finance stack. The baseline engine is a
+small deterministic service that sits beside whatever system already
+receives invoices — an email inbox today, an ERP connector tomorrow —
+and returns a verdict with evidence. Memory is a layer, not a migration:
+vendor banks can be seeded from historical ledgers, dispositions arrive
+through the same review screen the team already uses, and every record the
+agent retains is inspectable, exportable and deletable. Governance is
+built into the loop rather than bolted on: the agent recommends, a human
+decides, and the decision — including corrections of the agent itself —
+becomes part of the institutional record. Undo is a first-class action,
+not an afterthought, because a system that will occasionally be wrong
+about a genuine Diwali advance has to be easy to overrule.
+
+That auditability is also what makes the memory valuable in the first
+place. When the next fraud attempt arrives wearing a perfect format, the
+question is never "does this document parse?" It is "when did this vendor
+last behave like this — and what did we learn the last time?"
+
 ## What this is — and isn't
 
 VendorLens is a working prototype over fictional demo data. It **flags**
