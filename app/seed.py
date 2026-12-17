@@ -12,8 +12,10 @@ from pathlib import Path
 
 from .baseline import WEEKDAYS
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-DB_PATH = DATA_DIR / "vendorlens.db"
+# VENDORLENS_DATA_DIR is set to /tmp/... on Vercel (only writable path there);
+# locally it defaults to ./data. VENDORLENS_DB_PATH can override DB location.
+DATA_DIR = Path(os.getenv("VENDORLENS_DATA_DIR") or Path(__file__).resolve().parent.parent / "data")
+DB_PATH = Path(os.getenv("VENDORLENS_DB_PATH") or DATA_DIR / "vendorlens.db")
 
 VENDORS = [
     {"id": "shree_ganesh", "bank_id": "vendor-shree-ganesh",

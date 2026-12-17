@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index.py" }],
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "frontend/dist/**",
+      "maxDuration": 60
+    }
+  },
+  "env": {
+    "VENDORLENS_DATA_DIR": "/tmp/vendorlens-data"
+  }
+}

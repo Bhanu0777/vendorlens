@@ -18,7 +18,8 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+# Same VENDORLENS_DATA_DIR override as app.seed (e.g. /tmp on Vercel).
+DATA_DIR = Path(os.getenv("VENDORLENS_DATA_DIR") or Path(__file__).resolve().parent.parent / "data")
 LOCAL_LOG = DATA_DIR / "memory_log.jsonl"
 _lock = threading.Lock()
 

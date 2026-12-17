@@ -491,7 +491,8 @@ def reset_demo():
     return {"ok": True, "memory_mode": mode}
 
 
-app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # React frontend (frontend/ — Vite build output in frontend/dist).
 # Serves the built SPA at / when present; falls back to the legacy
