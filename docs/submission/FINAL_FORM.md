@@ -3,6 +3,18 @@
 > One submission per team. Fill every field below, then submit — do not
 > wait until 11:59. ⏰ = paste link here as soon as it's live.
 
+**Official links (from organisers' final message):**
+- Profile Review Form (every member, skip if already done): https://forms.gle/oPr1ga2WYzjrmZzf9
+- Final Project Submission form: https://forms.gle/7P6UU6i7Yje7wE8j9
+- Content Guide: https://docs.google.com/document/d/1Spy4cclvZtWFI_ynXLcSDGBSVqb_Zjp2M1ffXqWeOXU/edit?usp=sharing
+
+**Content-guide compliance (checked):**
+- Article: 800–1,500 words ✓ (1,189), Hindsight links embedded ✓, code snippets ✓, zero banned-word mentions ✓ — publish on Medium/Dev.to/Hashnode/Substack/LinkedIn Article (public URL, NOT a Drive/doc link)
+- LinkedIn post (per member): <800 chars ✓, article URL in first comment, GitHub in main post, Hindsight link as second comment, tag Code.in
+- Video: 2–5 min, 1080p, YouTube **public** ✓ (script ready)
+- Reddit: article as LINK post on r/llmdevs / r/sideproject / r/aiagents / r/aimemory
+- Team contest eligibility: every member = own article + own social post, team = 1 video
+
 ## Required fields (from organisers)
 
 - **Email ID:** [FILL]

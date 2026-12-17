@@ -1,55 +1,26 @@
-# Reddit post — paste-ready
+# Reddit post — paste-ready (article LINK post, per guide)
 
-> Recommended home: **r/SaaS** (B2B/ops tooling) — strengths-fit and
-> demo-friendly. Alternatives: r/buildinpublic, r/fintech.
-> Read the subreddit rules first; lead with the problem/demo, disclose
-> it's our build, and actually reply to comments. Post early in the day —
-> new-account/low-karma posts may need manual approval, so post well
-> before the deadline and keep the link for the form the moment it's live.
+> Submit your published ARTICLE as a **link post** (not text post) on one of:
+> r/llmdevs · r/sideproject · r/aiagents · r/aimemory
+> Link URL = article URL. Title = article title (below). Optional body text
+> only where the subreddit allows it — keep it factual, no event mention.
 
 ---
 
-**Title:** We built an AP agent that flags invoices that are "valid but not normal for that vendor" — demo inside
+**Link URL:** [PASTE_PUBLISHED_ARTICLE_URL]
 
-**Body:**
+**Title:** How I built an invoice agent with Hindsight memory
 
-Vendor-payment fraud usually isn't a badly formatted invoice. It's a
-perfect invoice with one changed detail: the bank account. We kept asking
-why AP tools check validity when the real signal is deviation from *that
-supplier's* normal behaviour.
+**Optional text (only if the subreddit allows accompanying text):**
 
-So we built **VendorLens**: it learns each vendor's pattern (amount band,
-billing weekdays, usual approver, bank account, terms) from history and
-scores new invoices against it — with persistent memory (Hindsight) for the
-stuff statistics can't hold, like "those big Diwali invoices were genuine"
-and confirmed-fraud patterns.
+I built an AP review agent that judges invoices against a remembered baseline per vendor, instead of format checks. Best moment in the demo: with memory off the agent says "invoice appears valid"; with memory on it flags Sunday billing (0/220 in that vendor's history), a never-seen bank account, and 4 other breaks. Confirming the fraud retains a pattern to a shared memory bank, and a different vendor's bank-change invoice escalates amber → high risk seconds later.
 
-60-second demo: [PASTE_YOUTUBE_LINK]
-
-The moment that sold us: turn memory **off** and the agent says "invoice
-appears valid". Turn it **on** and the same invoice trips 6 flags (5.7×
-median amount, Sunday billing — 0/220 in its history — never-seen bank
-account, first-time intern approver…). Confirm it as fraud, and a
-completely different vendor's bank-change invoice escalates from "verify"
-to HIGH RISK automatically, because the pattern was retained to a shared
-memory bank everyone benefits from.
-
-Deliberate choices we'd love feedback on:
-- Evidence is computed deterministically in code (exact counts like 0/220);
-  the LLM only explains. No hallucinated reasons to hold a payment.
-- It flags for human verification, never auto-blocks.
-- New vendors with no history = "insufficient memory", not a guess.
-
-Code (open source): [PASTE_GITHUB_LINK]
-
-All demo companies/amounts are fictional; it's a working prototype, and we
-know real AP has approval chains/ERPs we haven't touched. What would you
-need to see before trusting something like this near payments?
+Deterministic evidence in code, LLM only explains. Repo: https://github.com/Bhanu0777/vendorlens
 
 ---
 
 ## Posting checklist
-- [ ] Subreddit rules read; flair added if required
-- [ ] Video link + repo link pasted (no link shorteners)
-- [ ] Reply to first comments quickly; don't argue with criticism
+- [ ] Choose ONE subreddit (r/llmdevs recommended), read its rules, add flair if required
+- [ ] Link post with article URL + title above (no event mention anywhere incl. comments)
+- [ ] Reply to comments honestly; disclose it's your build if asked
 - [ ] Copy live post URL into FINAL_FORM.md immediately

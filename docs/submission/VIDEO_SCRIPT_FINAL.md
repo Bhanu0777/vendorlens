@@ -39,6 +39,13 @@
 **[2:40–3:00] Close**
 > "VendorLens remembers every vendor's normal behaviour and flags the invoice that breaks it — deterministically, explainably, and it gets smarter with every review. Code's on GitHub — link below. Thanks for watching!"
 
+## Suggested YouTube titles (pick one)
+1. The invoice was valid. It was still fraud.
+2. I built an agent that remembers every vendor
+3. How one fraud confirmation taught my agent everything
+4. Valid ≠ normal: inside a memory-powered AP agent
+5. Why I stopped validating invoices and started remembering
+
 ## Upload checklist
 - [ ] Export 1080p, upload to YouTube as **Public** (not unlisted)
 - [ ] Title: "VendorLens — the invoice was valid, it was still fraud (memory-powered AP agent)"
