@@ -6,7 +6,7 @@ Every accounts-payable team has a story like this: an invoice arrives from a fam
 
 I built **VendorLens** around a different question. Not *"is this invoice valid?"* but *"is this normal for this vendor?"* That shift — from validating documents to remembering behaviour — is the whole system, and [Hindsight](https://github.com/vectorize-io/hindsight) is the memory layer that makes it work.
 
-![Overview dashboard — payments at risk, KPI cards, exposure chart](REPLACE_WITH_SCREENSHOT_URL)
+![Overview dashboard — payments at risk, KPI cards, exposure chart](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/kg9dhtywq87rjktcpia5.png)
 
 ## What the system does
 
@@ -73,11 +73,11 @@ return {
 }
 ```
 
-![Invoice detail: six evidence flags and risk score](REPLACE_WITH_SCREENSHOT_URL)
+![Invoice detail: six evidence flags and risk score](https://raw.githubusercontent.com/Bhanu0777/vendorlens/main/docs/submission/screenshots/invoice-detail.jpg)
 
 The payoff of retained outcomes is visible in the second half of the demo. Confirm the first invoice as fraud — the reviewer called the vendor on a known number and learned their email was hacked — and a *different* vendor's invoice, a routine ₹3,20,000 AMC bill with a new bank account, escalates from amber to HIGH RISK. Nothing about that second invoice changed. What changed is the shared memory. This is the behaviour I wanted from [agent memory](https://vectorize.io/what-is-agent-memory): lessons that compound silently until the moment they matter.
 
-![Fraud Patterns page: stepper, shared bank, disposition timeline](REPLACE_WITH_SCREENSHOT_URL)
+![Fraud Patterns page: stepper, shared bank, disposition timeline](https://dev-to-uploads.s3.amazonaws.com/uploads/articles/8j7kvp660rqzt99zui8e.png)
 
 ## Three lessons I'd actually reuse
 
@@ -95,6 +95,6 @@ There are real limitations. The repo ships a seeded sample ledger; connecting a 
 
 The obvious extensions are ingestion (ERP/OCR), approval-chain awareness, and temporal decay so decade-old patterns stop mattering. But the architecture wouldn't change: deterministic evidence, retained outcomes, shared patterns, human decides. The agent's job is to make the next reviewer faster and harder to fool than the last one — and to remember why.
 
-Code: https://github.com/Bhanu0777/vendorlens · Live demo: https://vendorlens-bhanu-0007.vercel.app · Demo video: [REPLACE_WITH_VIDEO_LINK]
+Code: https://github.com/Bhanu0777/vendorlens · Live demo: https://vendorlens-bhanu-0007.vercel.app · Demo video: https://youtu.be/A8tFWTIE85U
 
 *Thanks to Code.in for the tooling support.*
