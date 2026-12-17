@@ -13,8 +13,23 @@ from pathlib import Path
 from .baseline import WEEKDAYS
 
 # VENDORLENS_DATA_DIR is set to /tmp/... on Vercel (only writable path there);
-# locally it defaults to ./data. VENDORLENS_DB_PATH can override DB location.
-DATA_DIR = Path(os.getenv("VENDORLENS_DATA_DIR") or Path(__file__).resolve().parent.parent / "data")
+# locally it defaults to ./data. If the default dir is not writable (read-only
+# serverless filesystem), fall back to /tmp automatically.
+def _default_data_dir() -> Path:
+    override = os.getenv("VENDORLENS_DATA_DIR")
+    if override:
+        return Path(override)
+    default = Path(__file__).resolve().parent.parent / "data"
+    try:
+        default.mkdir(parents=True, exist_ok=True)
+        if os.access(default, os.W_OK):
+            return default
+    except OSError:
+        pass
+    return Path("/tmp/vendorlens-data")
+
+
+DATA_DIR = _default_data_dir()
 DB_PATH = Path(os.getenv("VENDORLENS_DB_PATH") or DATA_DIR / "vendorlens.db")
 
 VENDORS = [

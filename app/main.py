@@ -51,7 +51,10 @@ def _ensure_seeded():
 
 @asynccontextmanager
 async def lifespan(_app):
-    _ensure_seeded()
+    try:
+        _ensure_seeded()
+    except Exception as exc:  # never crash startup; seeding retries per-request
+        print(f"startup seed deferred: {type(exc).__name__}: {exc}", flush=True)
     yield
 
 

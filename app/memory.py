@@ -18,8 +18,23 @@ import threading
 from datetime import datetime, timezone
 from pathlib import Path
 
-# Same VENDORLENS_DATA_DIR override as app.seed (e.g. /tmp on Vercel).
-DATA_DIR = Path(os.getenv("VENDORLENS_DATA_DIR") or Path(__file__).resolve().parent.parent / "data")
+# Same VENDORLENS_DATA_DIR resolution as app.seed (env override, else ./data,
+# else /tmp on read-only filesystems like Vercel functions).
+def _default_data_dir() -> Path:
+    override = os.getenv("VENDORLENS_DATA_DIR")
+    if override:
+        return Path(override)
+    default = Path(__file__).resolve().parent.parent / "data"
+    try:
+        default.mkdir(parents=True, exist_ok=True)
+        if os.access(default, os.W_OK):
+            return default
+    except OSError:
+        pass
+    return Path("/tmp/vendorlens-data")
+
+
+DATA_DIR = _default_data_dir()
 LOCAL_LOG = DATA_DIR / "memory_log.jsonl"
 _lock = threading.Lock()
 
